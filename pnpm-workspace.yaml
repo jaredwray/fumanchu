@@ -1,6 +1,11 @@
 minimumReleaseAge: 10080
 minimumReleaseAgeStrict: true
 minimumReleaseAgeIgnoreMissingTime: false
+overrides:
+  # happy-dom depends on ws ^8.21.0. Use the fixed 8.23 line.
+  "happy-dom>ws": "^8.23.0"
+  # miniflare pins ws 8.21.0. Site deploy adds wrangler, and wrangler depends on miniflare.
+  "miniflare>ws": "^8.23.0"
 trustPolicy: no-downgrade
 strictDepBuilds: true
 dangerouslyAllowAllBuilds: false
