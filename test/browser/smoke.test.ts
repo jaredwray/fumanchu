@@ -116,6 +116,32 @@ describe("browser smoke", () => {
 	});
 });
 
+describe("browser legacyBlockHelpers", () => {
+	it("fumanchu() and helpers() pass the option to the browser registry", async () => {
+		const template = "{{#eq a 5}}YES{{else}}NO{{/eq}}";
+		const hbs = fumanchu({ legacyBlockHelpers: true });
+		expect(hbs.compile(template)({ a: 5 })).toBe("YES");
+
+		const { default: Handlebars } = await import("handlebars");
+		const instance = Handlebars.create();
+		helpers({ handlebars: instance, legacyBlockHelpers: true });
+		expect(instance.compile(template)({ a: 4 })).toBe("NO");
+	});
+
+	it("a shared cache keeps the result of each legacyBlockHelpers mode", () => {
+		const template = "{{#eq a 5}}YES{{else}}NO{{/eq}}";
+		const cache = new CacheableMemory({ useClone: false });
+		const legacy = fumanchu({ caching: cache, legacyBlockHelpers: true });
+		const modern = fumanchu({ caching: cache });
+
+		expect(legacy.compile(template)({ a: 5 })).toBe("YES");
+		expect(modern.compile(template)({ a: 5 })).toBe("true");
+		// A template must not get the key of a different template in a different mode.
+		const collision = `legacyBlockHelpers\0${template}`;
+		expect(() => modern.compile(collision)({ a: 5 })).toThrow(/Lexical error/);
+	});
+});
+
 describe("browser createHandlebars", () => {
 	it("is exported from the browser entry and registers browser-safe helpers", async () => {
 		const hbs = await createHandlebars();

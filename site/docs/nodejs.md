@@ -99,6 +99,19 @@ const hbs1 = fumanchu({ caching: cache });
 const hbs2 = fumanchu({ caching: cache }); // shares the same cache as hbs1
 ```
 
+## Legacy block helpers
+
+The comparison helpers return a boolean. Use them in a subexpression, for example `{{#if (eq a b)}}`. In `handlebars-helpers`, you can also use them directly as a block, for example `{{#eq a b}}...{{/eq}}`. To keep this behavior, set `legacyBlockHelpers: true`. The default is `false`.
+
+```javascript
+import { fumanchu } from '@jaredwray/fumanchu';
+
+const handlebars = fumanchu({ legacyBlockHelpers: true });
+handlebars.compile('{{#eq a 5}}yes{{else}}no{{/eq}}')({ a: 5 }); // 'yes'
+```
+
+You can also pass the option to `helpers()`: `helpers({ handlebars, legacyBlockHelpers: true })`.
+
 ## Available helpers
 
 The Node build registers every helper below. See the category pages for parameters and examples.

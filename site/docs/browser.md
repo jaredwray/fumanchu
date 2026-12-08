@@ -68,6 +68,16 @@ const template = handlebars.compile('{{uppercase name}}');
 console.log(template({ name: 'hello' })); // HELLO
 ```
 
+## Legacy block helpers
+
+The `legacyBlockHelpers` option works the same way as on Node. Set it to use the comparison helpers directly as a block, for example `{{#eq a b}}...{{/eq}}`:
+
+```javascript
+import { fumanchu } from '@jaredwray/fumanchu/browser';
+
+const handlebars = fumanchu({ legacyBlockHelpers: true });
+```
+
 ## Not available in the browser
 
 These helpers need Node APIs (`fs`, `path`, the terminal, and related modules) and are not registered in the browser build:
