@@ -7,6 +7,8 @@ order: 8
 
 > **Availability:** Registered in both the Node and browser builds.
 
+> **Block usage:** These helpers return a boolean. Use them in a subexpression, for example `{{#if (eq a b)}}`. To use them directly as a block, for example `{{#eq a b}}...{{/eq}}`, set the `legacyBlockHelpers` option. See [Legacy block helpers](/docs/nodejs/#legacy-block-helpers).
+
 ## Table of Contents
 
 ## {{and}}

@@ -46,6 +46,7 @@ Easily use it as a drop in replacement when using handlebars directly. More than
   * [url](https://fumanchu.org/docs/helpers/url/)
   * [utils](https://fumanchu.org/docs/helpers/utils/)
 * [Caching](#caching)
+* [Legacy Block Helpers](#legacy-block-helpers)
 * [How to Contribute](#how-to-contribute)
 * [License and Copyright](#license-and-copyright)
 
@@ -195,6 +196,32 @@ const cache = new CacheableMemory({ ttl: '1h', lruSize: 1000, useClone: false })
 const hbs1 = fumanchu({ caching: cache });
 const hbs2 = fumanchu({ caching: cache }); // shares the same cache as hbs1
 ```
+
+# Legacy Block Helpers
+
+In `handlebars-helpers`, you can use a comparison helper directly as a block, for example `{{#eq a b}}...{{else}}...{{/eq}}`. In Fumanchu, the comparison helpers return a boolean. Use them in a subexpression, for example `{{#if (eq a b)}}`. If you use them directly as a block, the template shows `true` or `false`.
+
+To keep templates from `handlebars-helpers`, set the `legacyBlockHelpers` option. The default is `false`.
+
+```javascript
+import { fumanchu } from '@jaredwray/fumanchu';
+const handlebars = fumanchu({ legacyBlockHelpers: true });
+
+handlebars.compile('{{#eq a 5}}yes{{else}}no{{/eq}}')({ a: 5 }); // 'yes'
+handlebars.compile('{{#if (eq a 5)}}yes{{else}}no{{/if}}')({ a: 5 }); // 'yes'
+handlebars.compile('{{eq a 5}}')({ a: 5 }); // 'true'
+```
+
+The option also works with `helpers()`:
+
+```javascript
+import { helpers } from '@jaredwray/fumanchu';
+import handlebars from 'handlebars';
+
+helpers({ handlebars, legacyBlockHelpers: true });
+```
+
+The option applies to the helpers in the [comparison](https://fumanchu.org/docs/helpers/comparison/) category. In a block, a helper renders the block when its result is true, and the `{{else}}` block when its result is false. Inline and in a subexpression, the helper returns the boolean as before.
 
 ## How to Contribute
 Clone the repository locally refer to the [CONTRIBUTING](CONTRIBUTING.md) guide. If you have any questions please feel free to ask by creating an issue and label it `question`.

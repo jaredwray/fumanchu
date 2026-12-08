@@ -27,6 +27,11 @@ export const handlebars = HandlebarsLib.create();
 export type HelpersOptions = {
 	handlebars?: typeof HandlebarsLib;
 	hbs?: typeof HandlebarsLib;
+	/**
+	 * Make the comparison helpers also work as block helpers, as in handlebars-helpers.
+	 * @default false
+	 */
+	legacyBlockHelpers?: boolean;
 };
 
 /**
@@ -35,7 +40,9 @@ export type HelpersOptions = {
  */
 export function helpers(options: HelpersOptions) {
 	const registry = new HelperRegistry();
-	registry.load(options.handlebars ?? options.hbs);
+	registry.load(options.handlebars ?? options.hbs, undefined, {
+		legacyBlockHelpers: options.legacyBlockHelpers,
+	});
 }
 
 /**
@@ -64,6 +71,11 @@ export type FumanchuOptions = {
 	handlebars?: typeof HandlebarsLib;
 	filter?: HelperFilter;
 	caching?: boolean | CacheableMemory | CacheableMemoryOptions;
+	/**
+	 * Make the comparison helpers also work as block helpers, as in handlebars-helpers.
+	 * @default false
+	 */
+	legacyBlockHelpers?: boolean;
 };
 
 /**
@@ -80,7 +92,9 @@ export function fumanchu(options?: FumanchuOptions) {
 	} else if (Object.keys(HandlebarsLib.partials).length > 0) {
 		handlebars.registerPartial(HandlebarsLib.partials);
 	}
-	registry.load(handlebars, options?.filter);
+	registry.load(handlebars, options?.filter, {
+		legacyBlockHelpers: options?.legacyBlockHelpers,
+	});
 
 	if (options?.caching) {
 		let cache: CacheableMemory;

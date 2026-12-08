@@ -4,6 +4,7 @@ import {
 	CacheableMemory,
 	createHandlebars,
 	fumanchu,
+	HelperRegistry,
 	handlebars,
 	helpers,
 } from "../src/index.node.js";
@@ -222,5 +223,99 @@ describe("fumanchu caching", () => {
 		const first = hbs.compile("{{year}}");
 		const second = hbs.compile("{{year}}");
 		expect(first).not.toBe(second);
+	});
+});
+
+describe("fumanchu legacyBlockHelpers", () => {
+	const data = {
+		a: 5,
+		b: 3,
+		yes: true,
+		no: false,
+		list: ["x", "y"],
+		text: "hello",
+	};
+
+	// Each comparison helper with arguments that give true and arguments that give false.
+	const cases: Array<[name: string, trueArgs: string, falseArgs: string]> = [
+		["and", "yes yes", "yes no"],
+		["compare", 'a ">" b', 'a "<" b'],
+		["contains", 'list "x"', 'list "z"'],
+		["eq", "a 5", "a 4"],
+		["gt", "a b", "b a"],
+		["gte", "a 5", "b a"],
+		["has", 'text "ell"', 'text "z"'],
+		["ifEven", "4", "a"],
+		["ifNth", "2 4", "2 5"],
+		["ifOdd", "a", "4"],
+		["is", 'a "5"', "a 4"],
+		["isFalsey", "no", "yes"],
+		["isnt", "a 4", "a 5"],
+		["isTruthy", "yes", "no"],
+		["lt", "b a", "a b"],
+		["lte", "b a", "a b"],
+		["neither", "no no", "yes no"],
+		["not", "no", "yes"],
+		["or", "no yes", "no no"],
+		["unlessEq", "a 4", "a 5"],
+		["unlessGt", "b a", "a b"],
+		["unlessGteq", "b a", "a b"],
+		["unlessLt", "a b", "b a"],
+		["unlessLteq", "a b", "b a"],
+	];
+
+	const render = (hbs: typeof Handlebars, template: string) =>
+		hbs.compile(template)(data);
+
+	test("the cases include each comparison helper that returns a boolean", () => {
+		const names = new HelperRegistry()
+			.filter({ categories: ["comparison"] })
+			.map((helper) => helper.name)
+			.filter((name) => name !== "default");
+		expect(cases.map(([name]) => name).sort()).toEqual(names.sort());
+	});
+
+	test.each(cases)(
+		"%s renders the block or the inverse block when the option is set",
+		(name, trueArgs, falseArgs) => {
+			const hbs = fumanchu({ legacyBlockHelpers: true });
+			const block = (args: string) =>
+				`{{#${name} ${args}}}YES{{else}}NO{{/${name}}}`;
+			expect(render(hbs, block(trueArgs))).toBe("YES");
+			expect(render(hbs, block(falseArgs))).toBe("NO");
+		},
+	);
+
+	test.each(cases)(
+		"%s keeps the inline and subexpression results when the option is set",
+		(name, trueArgs, falseArgs) => {
+			const hbs = fumanchu({ legacyBlockHelpers: true });
+			const subexpression = (args: string) =>
+				`{{#if (${name} ${args})}}YES{{else}}NO{{/if}}`;
+			expect(render(hbs, `{{${name} ${trueArgs}}}`)).toBe("true");
+			expect(render(hbs, `{{${name} ${falseArgs}}}`)).toBe("false");
+			expect(render(hbs, subexpression(trueArgs))).toBe("YES");
+			expect(render(hbs, subexpression(falseArgs))).toBe("NO");
+		},
+	);
+
+	test.each([
+		["is not set", undefined],
+		["is false", false],
+	])("block usage prints the boolean when the option %s", (_label, value) => {
+		const hbs = fumanchu({ legacyBlockHelpers: value });
+		expect(render(hbs, "{{#eq a 5}}YES{{else}}NO{{/eq}}")).toBe("true");
+	});
+
+	test("does not change helpers that do not return a boolean", () => {
+		const hbs = fumanchu({ legacyBlockHelpers: true });
+		expect(render(hbs, '{{default missing "fallback"}}')).toBe("fallback");
+	});
+
+	test("helpers() applies the option to a Handlebars instance", () => {
+		const hbs = Handlebars.create();
+		helpers({ handlebars: hbs, legacyBlockHelpers: true });
+		expect(render(hbs, "{{#gt a b}}YES{{else}}NO{{/gt}}")).toBe("YES");
+		expect(render(hbs, "{{#gt b a}}YES{{else}}NO{{/gt}}")).toBe("NO");
 	});
 });

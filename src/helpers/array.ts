@@ -132,18 +132,23 @@ const inArray = function (
 	array: unknown,
 	value: unknown,
 	options?: BlockHelperOptions,
-): string {
-	if (!Array.isArray(array) || !options) {
+): string | boolean {
+	const found = Array.isArray(array) && array.includes(value);
+
+	// Inline or in a subexpression, return a boolean, so that `{{#if (inArray ...)}}` works.
+	if (!options?.fn) {
+		return found;
+	}
+
+	if (!Array.isArray(array)) {
 		return "";
 	}
 
-	const found = array.includes(value);
-
-	if (found && options.fn) {
+	if (found) {
 		return options.fn(this);
 	}
 
-	if (!found && options.inverse) {
+	if (options.inverse) {
 		return options.inverse(this);
 	}
 

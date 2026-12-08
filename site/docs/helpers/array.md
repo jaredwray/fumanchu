@@ -149,14 +149,14 @@ private variables may be defined as hash arguments.
 
 ## {{inArray}}
 
-Block helper that renders the block if an array has the given `value`. Optionally specify an inverse block to render when the array does not have the given value.
+Block helper that renders the block if an array has the given `value`. Optionally specify an inverse block to render when the array does not have the given value. Inline or in a subexpression, the helper returns a boolean.
 
 **Params**
 
 * `array` **{Array}**
 * `value` **{any}**
 * `options` **{Object}**
-* `returns` **{String}**
+* `returns` **{String|Boolean}**
 
 **Example**
 
@@ -168,6 +168,9 @@ Block helper that renders the block if an array has the given `value`. Optionall
   bar
 {{/inArray}}
 <!-- results in: 'bar' -->
+
+{{#if (inArray array "a")}}foo{{else}}bar{{/if}}
+<!-- results in: 'foo' -->
 ```
 
 ## {{isArray}}

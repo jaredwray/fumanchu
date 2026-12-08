@@ -1,4 +1,5 @@
 // biome-ignore-all lint/suspicious/noExplicitAny: this is for handlebars
+import { toBlockHelper } from "./utils.js";
 
 export enum HelperRegistryCompatibility {
 	NODEJS = "nodejs",
@@ -16,6 +17,15 @@ export type HelperFilter = {
 	names?: string[];
 	categories?: string[];
 	compatibility?: string[];
+};
+
+export type HelperLoadOptions = {
+	/**
+	 * Make the comparison helpers also work as block helpers, as in handlebars-helpers.
+	 * For example, `{{#eq a b}}yes{{else}}no{{/eq}}` renders a block, not `true` or `false`.
+	 * @default false
+	 */
+	legacyBlockHelpers?: boolean;
 };
 
 /**
@@ -98,7 +108,11 @@ export class HelperRegistryBase {
 	/**
 	 * Load Handlebars helpers.
 	 */
-	public load(handlebars: any, filters?: HelperFilter) {
+	public load(
+		handlebars: any,
+		filters?: HelperFilter,
+		options?: HelperLoadOptions,
+	) {
 		let helpers = this._helpers;
 
 		if (filters) {
@@ -106,7 +120,11 @@ export class HelperRegistryBase {
 		}
 
 		for (const helper of helpers) {
-			handlebars.registerHelper(helper.name, helper.fn);
+			const fn =
+				options?.legacyBlockHelpers && helper.category === "comparison"
+					? toBlockHelper(helper.fn)
+					: helper.fn;
+			handlebars.registerHelper(helper.name, fn);
 		}
 	}
 
