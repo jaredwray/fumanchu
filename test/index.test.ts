@@ -307,9 +307,27 @@ describe("fumanchu legacyBlockHelpers", () => {
 		expect(render(hbs, "{{#eq a 5}}YES{{else}}NO{{/eq}}")).toBe("true");
 	});
 
-	test("does not change helpers that do not return a boolean", () => {
+	test("does not change the default helper", () => {
 		const hbs = fumanchu({ legacyBlockHelpers: true });
 		expect(render(hbs, '{{default missing "fallback"}}')).toBe("fallback");
+		// The default helper returns a value, not a condition, also when the value is a boolean.
+		expect(render(hbs, "{{#default no}}YES{{else}}NO{{/default}}")).toBe(
+			"false",
+		);
+		expect(render(hbs, "{{#default yes}}YES{{else}}NO{{/default}}")).toBe(
+			"true",
+		);
+	});
+
+	test("a shared cache keeps the result of each legacyBlockHelpers mode", () => {
+		const template = "{{#eq a 5}}YES{{else}}NO{{/eq}}";
+		const cache = new CacheableMemory({ useClone: false });
+		const modern = fumanchu({ caching: cache });
+		const legacy = fumanchu({ caching: cache, legacyBlockHelpers: true });
+
+		expect(render(modern, template)).toBe("true");
+		expect(render(legacy, template)).toBe("YES");
+		expect(render(modern, template)).toBe("true");
 	});
 
 	test("helpers() applies the option to a Handlebars instance", () => {

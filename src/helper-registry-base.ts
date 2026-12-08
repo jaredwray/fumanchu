@@ -120,8 +120,11 @@ export class HelperRegistryBase {
 		}
 
 		for (const helper of helpers) {
+			// The default helper returns a value, not a condition, so it is not a block helper.
 			const fn =
-				options?.legacyBlockHelpers && helper.category === "comparison"
+				options?.legacyBlockHelpers &&
+				helper.category === "comparison" &&
+				helper.name !== "default"
 					? toBlockHelper(helper.fn)
 					: helper.fn;
 			handlebars.registerHelper(helper.name, fn);

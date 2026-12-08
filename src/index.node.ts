@@ -114,9 +114,12 @@ export function fumanchu(options?: FumanchuOptions) {
 			input: string,
 			compileOptions?: HbsCompileOptions,
 		) => {
+			// Instances can share a cache. Put the helper mode in the key,
+			// so that the modes do not share compiled templates.
+			const prefix = options.legacyBlockHelpers ? "legacyBlockHelpers\0" : "";
 			const key = compileOptions
-				? `${input}\0${JSON.stringify(compileOptions)}`
-				: input;
+				? `${prefix}${input}\0${JSON.stringify(compileOptions)}`
+				: `${prefix}${input}`;
 			const cached = cache.get<HbsCompiledTemplate>(key);
 			if (cached) {
 				return cached;

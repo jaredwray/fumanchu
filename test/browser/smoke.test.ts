@@ -127,6 +127,16 @@ describe("browser legacyBlockHelpers", () => {
 		helpers({ handlebars: instance, legacyBlockHelpers: true });
 		expect(instance.compile(template)({ a: 4 })).toBe("NO");
 	});
+
+	it("a shared cache keeps the result of each legacyBlockHelpers mode", () => {
+		const template = "{{#eq a 5}}YES{{else}}NO{{/eq}}";
+		const cache = new CacheableMemory({ useClone: false });
+		const legacy = fumanchu({ caching: cache, legacyBlockHelpers: true });
+		const modern = fumanchu({ caching: cache });
+
+		expect(legacy.compile(template)({ a: 5 })).toBe("YES");
+		expect(modern.compile(template)({ a: 5 })).toBe("true");
+	});
 });
 
 describe("browser createHandlebars", () => {
