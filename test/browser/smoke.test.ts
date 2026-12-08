@@ -136,6 +136,9 @@ describe("browser legacyBlockHelpers", () => {
 
 		expect(legacy.compile(template)({ a: 5 })).toBe("YES");
 		expect(modern.compile(template)({ a: 5 })).toBe("true");
+		// A template must not get the key of a different template in a different mode.
+		const collision = `legacyBlockHelpers\0${template}`;
+		expect(() => modern.compile(collision)({ a: 5 })).toThrow(/Lexical error/);
 	});
 });
 

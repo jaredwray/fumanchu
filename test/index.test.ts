@@ -328,6 +328,9 @@ describe("fumanchu legacyBlockHelpers", () => {
 		expect(render(modern, template)).toBe("true");
 		expect(render(legacy, template)).toBe("YES");
 		expect(render(modern, template)).toBe("true");
+		// A template must not get the key of a different template in a different mode.
+		const collision = `legacyBlockHelpers\0${template}`;
+		expect(() => render(modern, collision)).toThrow(/Lexical error/);
 	});
 
 	test("helpers() applies the option to a Handlebars instance", () => {
