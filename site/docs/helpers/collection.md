@@ -57,7 +57,7 @@ Block helper that iterates over an array or object. If an array is given, it ite
 **Params**
 
 * `collection` **{Object|Array}**: The collection to iterate over
-* `options` **{Object}**: Handlebars options object. Hash arguments are available in the block as `@` variables
+* `options` **{Object}**: Handlebars options object. Hash arguments are available in the block and the inverse block as `@` variables
 * `returns` **{String}**
 
 The item is the context of the block. `@index` is the array index, and `@key` is the property name.

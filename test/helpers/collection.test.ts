@@ -89,6 +89,14 @@ describe("iterate", () => {
 			),
 		).toBe("0-0x 1-0x 1-1x ");
 	});
+	it("gives the inverse block access to hash arguments", () => {
+		expect(
+			render(
+				"{{#iterate list sep=':'}}item{{else}}none{{@sep}}{{@root.unit}}{{/iterate}}",
+				{ list: [], unit: "x" },
+			),
+		).toBe("none:x");
+	});
 	it("returns an empty string when it is not used as a block", () => {
 		expect(render("{{iterate list}}", { list: ["a"] })).toBe("");
 	});

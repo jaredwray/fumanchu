@@ -15,18 +15,18 @@ const iterate = function (
 	options?: Handlebars.HelperOptions,
 ): string {
 	if (typeof options?.fn !== "function") return "";
+	const data = Object.assign(
+		Handlebars.createFrame(options.data),
+		options.hash,
+	);
 	if (isEmpty(collection) || typeof collection !== "object") {
-		return options.inverse(this);
+		return options.inverse(this, { data });
 	}
 
 	const isArray = Array.isArray(collection);
 	const entries = isArray
 		? collection.entries()
 		: Object.entries(collection as object);
-	const data = Object.assign(
-		Handlebars.createFrame(options.data),
-		options.hash,
-	);
 	let result = "";
 	for (const [key, value] of entries) {
 		data[isArray ? "index" : "key"] = key;
