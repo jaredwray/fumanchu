@@ -157,6 +157,42 @@ describe("utility helpers", () => {
 			"no",
 		);
 	});
+	// Each helper with a `compare` value that gives true and a value that gives false, for `a` = 5.
+	const compareHashCases: Array<
+		[name: string, trueValue: number, falseValue: number]
+	> = [
+		["eq", 5, 4],
+		["gt", 3, 5],
+		["gte", 5, 7],
+		["is", 5, 4],
+		["isnt", 4, 5],
+		["lt", 7, 5],
+		["lte", 5, 3],
+		["unlessEq", 4, 5],
+		["unlessGt", 5, 3],
+		["unlessGteq", 7, 5],
+		["unlessLt", 5, 7],
+		["unlessLteq", 3, 5],
+	];
+	it.each(compareHashCases)(
+		"%s reads the second value from the compare hash argument",
+		(name, trueValue, falseValue) => {
+			const data = { a: 5 };
+			const modern = fumanchu();
+			expect(modern.compile(`{{${name} a compare=${trueValue}}}`)(data)).toBe(
+				"true",
+			);
+			expect(modern.compile(`{{${name} a compare=${falseValue}}}`)(data)).toBe(
+				"false",
+			);
+
+			const legacy = fumanchu({ legacyBlockHelpers: true });
+			const block = (value: number) =>
+				`{{#${name} a compare=${value}}}YES{{else}}NO{{/${name}}}`;
+			expect(legacy.compile(block(trueValue))(data)).toBe("YES");
+			expect(legacy.compile(block(falseValue))(data)).toBe("NO");
+		},
+	);
 	it("unless helpers", () => {
 		const unlessEq = getHelper("unlessEq");
 		const unlessGt = getHelper("unlessGt");

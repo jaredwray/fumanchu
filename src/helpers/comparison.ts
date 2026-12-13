@@ -2,6 +2,14 @@
 import type { Helper } from "../helper-registry.js";
 import { isHandlebarsOptions } from "../utils.js";
 
+/**
+ * The function returns the second value of a comparison.
+ * When a template gives only one value, Handlebars puts its options object in `b`.
+ * Then the second value is the `compare` hash argument, as in handlebars-helpers.
+ */
+const secondValue = (b: any): any =>
+	isHandlebarsOptions(b) ? b.hash.compare : b;
+
 const and = (...values: any[]): boolean => values.every(Boolean);
 
 const compare = (a: any, operator: string, b: any): boolean => {
@@ -47,11 +55,11 @@ const defaultHelper = (...values: any[]): any => {
 	return "";
 };
 
-const eq = (a: any, b: any): boolean => a === b;
+const eq = (a: any, b: any): boolean => a === secondValue(b);
 
-const gt = (a: any, b: any): boolean => a > b;
+const gt = (a: any, b: any): boolean => a > secondValue(b);
 
-const gte = (a: any, b: any): boolean => a >= b;
+const gte = (a: any, b: any): boolean => a >= secondValue(b);
 
 const has = (value: any, pattern: any): boolean => {
 	if (value == null || pattern == null) return false;
@@ -109,13 +117,13 @@ const ifNth = (a: any, b: any): boolean =>
 const ifOdd = (val: any): boolean =>
 	typeof val === "number" && Math.abs(val % 2) === 1;
 
-const is = (a: any, b: any): boolean => a == b;
+const is = (a: any, b: any): boolean => a == secondValue(b);
 
-const isnt = (a: any, b: any): boolean => a != b;
+const isnt = (a: any, b: any): boolean => a != secondValue(b);
 
-const lt = (a: any, b: any): boolean => a < b;
+const lt = (a: any, b: any): boolean => a < secondValue(b);
 
-const lte = (a: any, b: any): boolean => a <= b;
+const lte = (a: any, b: any): boolean => a <= secondValue(b);
 
 const neither = (a: any, b: any): boolean => !a && !b;
 
@@ -127,15 +135,15 @@ const or = (...values: any[]): boolean => {
 	return args.some(Boolean);
 };
 
-const unlessEq = (a: any, b: any): boolean => a !== b;
+const unlessEq = (a: any, b: any): boolean => a !== secondValue(b);
 
-const unlessGt = (a: any, b: any): boolean => a <= b;
+const unlessGt = (a: any, b: any): boolean => a <= secondValue(b);
 
-const unlessLt = (a: any, b: any): boolean => a >= b;
+const unlessLt = (a: any, b: any): boolean => a >= secondValue(b);
 
-const unlessGteq = (a: any, b: any): boolean => a < b;
+const unlessGteq = (a: any, b: any): boolean => a < secondValue(b);
 
-const unlessLteq = (a: any, b: any): boolean => a > b;
+const unlessLteq = (a: any, b: any): boolean => a > secondValue(b);
 
 export const helpers: Helper[] = [
 	{

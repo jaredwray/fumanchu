@@ -729,6 +729,12 @@ export const helpers: Helper[] = [
 		fn: equalsLength as Helper["fn"],
 	},
 	{
+		name: "lengthEqual",
+		category: "array",
+		compatibility: ["browser", "nodejs"],
+		fn: equalsLength as Helper["fn"],
+	},
+	{
 		name: "some",
 		category: "array",
 		compatibility: ["browser", "nodejs"],

@@ -29,7 +29,8 @@ export type HelpersOptions = {
 	handlebars?: typeof HandlebarsLib;
 	hbs?: typeof HandlebarsLib;
 	/**
-	 * Make the comparison helpers also work as block helpers, as in handlebars-helpers.
+	 * Make the comparison helpers, `isEmpty`, and `startsWith` also work as block helpers,
+	 * as in handlebars-helpers.
 	 * @default false
 	 */
 	legacyBlockHelpers?: boolean;
@@ -76,7 +77,8 @@ export type FumanchuOptions = {
 	filter?: HelperFilter;
 	caching?: boolean | CacheableMemory | CacheableMemoryOptions;
 	/**
-	 * Make the comparison helpers also work as block helpers, as in handlebars-helpers.
+	 * Make the comparison helpers, `isEmpty`, and `startsWith` also work as block helpers,
+	 * as in handlebars-helpers.
 	 * @default false
 	 */
 	legacyBlockHelpers?: boolean;
@@ -94,9 +96,9 @@ export function fumanchu(options?: FumanchuOptions) {
 	} else if (Object.keys(HandlebarsLib.partials).length > 0) {
 		handlebars.registerPartial(HandlebarsLib.partials);
 	}
-	registry.load(handlebars, options?.filter, {
-		legacyBlockHelpers: options?.legacyBlockHelpers,
-	});
+	// The helpers and the cache key use the same value, so that they always agree.
+	const legacyBlockHelpers = Boolean(options?.legacyBlockHelpers);
+	registry.load(handlebars, options?.filter, { legacyBlockHelpers });
 
 	if (options?.caching) {
 		let cache: CacheableMemory;
@@ -120,7 +122,7 @@ export function fumanchu(options?: FumanchuOptions) {
 			// so that the modes do not share compiled templates.
 			// JSON encoding keeps the fields apart, so that two keys cannot be equal.
 			const key = JSON.stringify([
-				options.legacyBlockHelpers === true,
+				legacyBlockHelpers,
 				input,
 				compileOptions ?? null,
 			]);

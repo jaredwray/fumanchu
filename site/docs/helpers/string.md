@@ -472,6 +472,8 @@ Split `string` by the given `character`.
 
 Tests whether a string begins with the given prefix.
 
+To use the helper directly as a block, for example `{{#startsWith "Hello" text}}...{{/startsWith}}`, set the `legacyBlockHelpers` option. See [Legacy block helpers](/docs/nodejs/#legacy-block-helpers).
+
 **Params**
 
 * `prefix` **{String}**: The prefix to test for

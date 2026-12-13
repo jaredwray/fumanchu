@@ -667,6 +667,17 @@ describe("equalsLength", () => {
 		expect(template({ array: [1, 2] })).toBe("yes");
 		expect(template({ array: [1, 2, 3] })).toBe("no");
 	});
+
+	it("has the lengthEqual alias", () => {
+		const handlebars = fumanchu();
+		const data = { array: [1, 2] };
+		const block = (length: number) =>
+			`{{#lengthEqual array ${length}}}yes{{else}}no{{/lengthEqual}}`;
+
+		expect(handlebars.compile(block(2))(data)).toBe("yes");
+		expect(handlebars.compile(block(3))(data)).toBe("no");
+		expect(handlebars.compile("{{lengthEqual array 2}}")(data)).toBe("true");
+	});
 });
 
 describe("some", () => {

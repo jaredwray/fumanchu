@@ -21,11 +21,38 @@ export type HelperFilter = {
 
 export type HelperLoadOptions = {
 	/**
-	 * Make the comparison helpers also work as block helpers, as in handlebars-helpers.
+	 * Make the comparison helpers, `isEmpty`, and `startsWith` also work as block helpers,
+	 * as in handlebars-helpers.
 	 * For example, `{{#eq a b}}yes{{else}}no{{/eq}}` renders a block, not `true` or `false`.
 	 * @default false
 	 */
 	legacyBlockHelpers?: boolean;
+};
+
+/**
+ * These helpers are not in the comparison category.
+ * In handlebars-helpers, they are also block helpers.
+ */
+const legacyBlockHelperNames = new Set(["isEmpty", "startsWith"]);
+
+/**
+ * The function returns the function to register for a helper.
+ * With `legacyBlockHelpers`, it wraps each helper that returns a condition.
+ */
+const helperFunction = (
+	helper: Helper,
+	options?: HelperLoadOptions,
+): Helper["fn"] => {
+	if (!options?.legacyBlockHelpers) {
+		return helper.fn;
+	}
+
+	// The default helper returns a value, not a condition, so it is not a block helper.
+	const isCondition =
+		helper.category === "comparison"
+			? helper.name !== "default"
+			: legacyBlockHelperNames.has(helper.name);
+	return isCondition ? toBlockHelper(helper.fn) : helper.fn;
 };
 
 /**
@@ -120,14 +147,7 @@ export class HelperRegistryBase {
 		}
 
 		for (const helper of helpers) {
-			// The default helper returns a value, not a condition, so it is not a block helper.
-			const fn =
-				options?.legacyBlockHelpers &&
-				helper.category === "comparison" &&
-				helper.name !== "default"
-					? toBlockHelper(helper.fn)
-					: helper.fn;
-			handlebars.registerHelper(helper.name, fn);
+			handlebars.registerHelper(helper.name, helperFunction(helper, options));
 		}
 	}
 
@@ -135,9 +155,9 @@ export class HelperRegistryBase {
 	 * Swap Handlebars helpers. This is used when you want to swap out legacy
 	 * helpers for fumanchu helpers.
 	 */
-	public swap(handlebars: any) {
+	public swap(handlebars: any, options?: HelperLoadOptions) {
 		for (const helper of this._helpers) {
-			handlebars.registerHelper(helper.name, helper.fn);
+			handlebars.registerHelper(helper.name, helperFunction(helper, options));
 		}
 	}
 }

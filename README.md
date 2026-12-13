@@ -201,7 +201,7 @@ const hbs2 = fumanchu({ caching: cache }); // shares the same cache as hbs1
 
 In `handlebars-helpers`, you can use a comparison helper directly as a block, for example `{{#eq a b}}...{{else}}...{{/eq}}`. In Fumanchu, the comparison helpers return a boolean. Use them in a subexpression, for example `{{#if (eq a b)}}`. If you use them directly as a block, the template shows `true` or `false`.
 
-To keep templates from `handlebars-helpers`, set the `legacyBlockHelpers` option. The default is `false`.
+To keep this block usage from `handlebars-helpers`, set the `legacyBlockHelpers` option. The default is `false`.
 
 ```javascript
 import { fumanchu } from '@jaredwray/fumanchu';
@@ -221,7 +221,25 @@ import handlebars from 'handlebars';
 helpers({ handlebars, legacyBlockHelpers: true });
 ```
 
-The option applies to the helpers in the [comparison](https://fumanchu.org/docs/helpers/comparison/) category. In a block, a helper renders the block when its result is true, and the `{{else}}` block when its result is false. Inline and in a subexpression, the helper returns the boolean as before.
+The `load()` and `swap()` functions of `HelperRegistry` also accept the option:
+
+```javascript
+import { HelperRegistry } from '@jaredwray/fumanchu';
+import handlebars from 'handlebars';
+
+const registry = new HelperRegistry();
+registry.load(handlebars, undefined, { legacyBlockHelpers: true });
+registry.swap(handlebars, { legacyBlockHelpers: true });
+```
+
+The option applies to these helpers:
+
+* The helpers in the [comparison](https://fumanchu.org/docs/helpers/comparison/) category, but not `default`.
+* [isEmpty](https://fumanchu.org/docs/helpers/collection/) and [startsWith](https://fumanchu.org/docs/helpers/string/).
+
+In a block, a helper renders the block when its result is true, and the `{{else}}` block when its result is false. Inline and in a subexpression, the helper returns the boolean as before.
+
+The option does not change the helpers that are block helpers without it, for example `inArray` and `equalsLength`.
 
 ## How to Contribute
 Clone the repository locally refer to the [CONTRIBUTING](CONTRIBUTING.md) guide. If you have any questions please feel free to ask by creating an issue and label it `question`.

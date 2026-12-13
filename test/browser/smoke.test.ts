@@ -136,6 +136,12 @@ describe("browser legacyBlockHelpers", () => {
 
 		expect(legacy.compile(template)({ a: 5 })).toBe("YES");
 		expect(modern.compile(template)({ a: 5 })).toBe("true");
+		// A JavaScript caller can set the option to a truthy value that is not `true`.
+		const truthy = fumanchu({
+			caching: cache,
+			legacyBlockHelpers: 1 as unknown as boolean,
+		});
+		expect(truthy.compile(template)({ a: 5 })).toBe("YES");
 		// A template must not get the key of a different template in a different mode.
 		const collision = `legacyBlockHelpers\0${template}`;
 		expect(() => modern.compile(collision)({ a: 5 })).toThrow(/Lexical error/);

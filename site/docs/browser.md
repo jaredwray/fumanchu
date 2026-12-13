@@ -70,7 +70,7 @@ console.log(template({ name: 'hello' })); // HELLO
 
 ## Legacy block helpers
 
-The `legacyBlockHelpers` option works the same way as on Node. Set it to use the comparison helpers directly as a block, for example `{{#eq a b}}...{{/eq}}`:
+The `legacyBlockHelpers` option works the same way as on Node. Set it to use the comparison helpers, `isEmpty`, and `startsWith` directly as a block, for example `{{#eq a b}}...{{/eq}}`:
 
 ```javascript
 import { fumanchu } from '@jaredwray/fumanchu/browser';
@@ -109,6 +109,7 @@ See the category pages for parameters and examples.
 | [array](/docs/helpers/array/) | `isArray` | Returns true if `value` is an es5 array. |
 | [array](/docs/helpers/array/) | `itemAt` | Returns the item from `array` at index `idx`. |
 | [array](/docs/helpers/array/) | `equalsLength` | Returns true if the length of the given value equals the given length. |
+| [array](/docs/helpers/array/) | `lengthEqual` | Alias for `equalsLength`. |
 | [array](/docs/helpers/array/) | `some` | Block helper that returns the block if the callback returns true for some value in the given array. |
 | [array](/docs/helpers/array/) | `eachIndex` | Block helper that iterates an array and exposes `item` and `index`. |
 | [array](/docs/helpers/array/) | `withAfter` | Use the items in the array _after_ the specified index as context inside a block. |

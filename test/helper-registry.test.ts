@@ -4,7 +4,7 @@ import {
 	HelperRegistryCompatibility,
 } from "../src/helper-registry.js";
 import { HelperRegistryBase } from "../src/helper-registry-base.js";
-import { handlebars } from "../src/index.node.js";
+import { Handlebars, handlebars } from "../src/index.node.js";
 
 describe("HelperRegistry", () => {
 	test("should have helpers", () => {
@@ -208,5 +208,19 @@ describe("HelperRegistry Filter", () => {
 		const swappedHelpers = Object.keys(hbs.helpers);
 		expect(swappedHelpers).toContain("md");
 		expect(swappedHelpers).toContain("year");
+	});
+
+	test("swap applies the legacyBlockHelpers option", () => {
+		const registry = new HelperRegistry();
+		const template = "{{#eq a 5}}YES{{else}}NO{{/eq}}";
+
+		const modern = Handlebars.create();
+		registry.swap(modern);
+		expect(modern.compile(template)({ a: 5 })).toBe("true");
+
+		const legacy = Handlebars.create();
+		registry.swap(legacy, { legacyBlockHelpers: true });
+		expect(legacy.compile(template)({ a: 5 })).toBe("YES");
+		expect(legacy.compile(template)({ a: 4 })).toBe("NO");
 	});
 });

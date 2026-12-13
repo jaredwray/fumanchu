@@ -236,7 +236,7 @@ describe("fumanchu legacyBlockHelpers", () => {
 		text: "hello",
 	};
 
-	// Each comparison helper with arguments that give true and arguments that give false.
+	// Each helper that the option changes, with arguments that give true and arguments that give false.
 	const cases: Array<[name: string, trueArgs: string, falseArgs: string]> = [
 		["and", "yes yes", "yes no"],
 		["compare", 'a ">" b', 'a "<" b'],
@@ -249,6 +249,7 @@ describe("fumanchu legacyBlockHelpers", () => {
 		["ifNth", "2 4", "2 5"],
 		["ifOdd", "a", "4"],
 		["is", 'a "5"', "a 4"],
+		["isEmpty", "missing", "list"],
 		["isFalsey", "no", "yes"],
 		["isnt", "a 4", "a 5"],
 		["isTruthy", "yes", "no"],
@@ -257,6 +258,7 @@ describe("fumanchu legacyBlockHelpers", () => {
 		["neither", "no no", "yes no"],
 		["not", "no", "yes"],
 		["or", "no yes", "no no"],
+		["startsWith", '"he" text', '"zz" text'],
 		["unlessEq", "a 4", "a 5"],
 		["unlessGt", "b a", "a b"],
 		["unlessGteq", "b a", "a b"],
@@ -267,11 +269,12 @@ describe("fumanchu legacyBlockHelpers", () => {
 	const render = (hbs: typeof Handlebars, template: string) =>
 		hbs.compile(template)(data);
 
-	test("the cases include each comparison helper that returns a boolean", () => {
+	test("the cases include each helper that the option changes", () => {
 		const names = new HelperRegistry()
 			.filter({ categories: ["comparison"] })
 			.map((helper) => helper.name)
-			.filter((name) => name !== "default");
+			.filter((name) => name !== "default")
+			.concat(["isEmpty", "startsWith"]);
 		expect(cases.map(([name]) => name).sort()).toEqual(names.sort());
 	});
 
@@ -328,6 +331,12 @@ describe("fumanchu legacyBlockHelpers", () => {
 		expect(render(modern, template)).toBe("true");
 		expect(render(legacy, template)).toBe("YES");
 		expect(render(modern, template)).toBe("true");
+		// A JavaScript caller can set the option to a truthy value that is not `true`.
+		const truthy = fumanchu({
+			caching: cache,
+			legacyBlockHelpers: 1 as unknown as boolean,
+		});
+		expect(render(truthy, template)).toBe("YES");
 		// A template must not get the key of a different template in a different mode.
 		const collision = `legacyBlockHelpers\0${template}`;
 		expect(() => render(modern, collision)).toThrow(/Lexical error/);
