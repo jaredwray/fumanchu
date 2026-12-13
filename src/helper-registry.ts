@@ -2,6 +2,7 @@
 import {
 	type Helper,
 	type HelperFilter,
+	type HelperLoadOptions,
 	HelperRegistryBase,
 	HelperRegistryCompatibility,
 } from "./helper-registry-base.js";
@@ -32,6 +33,7 @@ import { helpers as urlNodeHelpers } from "./helpers/url.node.js";
 export {
 	type Helper,
 	type HelperFilter,
+	type HelperLoadOptions,
 	HelperRegistryBase,
 	HelperRegistryCompatibility,
 };

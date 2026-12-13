@@ -109,3 +109,28 @@ export const options = (thisArg: any, locals?: any, opts?: any): any => {
 export const isHandlebarsOptions = (value: unknown): boolean =>
 	typeof (value as { lookupProperty?: unknown } | null)?.lookupProperty ===
 	"function";
+
+type BlockOptions = {
+	fn?: (context?: unknown) => string;
+	inverse: (context?: unknown) => string;
+};
+
+/**
+ * Wrap a helper that returns a boolean, so that it also works as a block helper.
+ * In a block, the wrapper renders `options.fn` for true and `options.inverse` for false.
+ * In all other uses, the wrapper returns the result of the helper.
+ * @param fn - The helper function to wrap
+ * @returns The wrapped helper function
+ */
+export const toBlockHelper = (fn: (...arguments_: unknown[]) => unknown) =>
+	function (this: unknown, ...arguments_: unknown[]): unknown {
+		const result = fn.apply(this, arguments_);
+		const options = arguments_[arguments_.length - 1] as
+			| BlockOptions
+			| undefined;
+		if (typeof result === "boolean" && typeof options?.fn === "function") {
+			return result ? options.fn(this) : options.inverse(this);
+		}
+
+		return result;
+	};

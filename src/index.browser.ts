@@ -28,6 +28,12 @@ export const handlebars = HandlebarsLib.create();
 export type HelpersOptions = {
 	handlebars?: typeof HandlebarsLib;
 	hbs?: typeof HandlebarsLib;
+	/**
+	 * Make the comparison helpers, `isEmpty`, and `startsWith` also work as block helpers,
+	 * as in handlebars-helpers.
+	 * @default false
+	 */
+	legacyBlockHelpers?: boolean;
 };
 
 /**
@@ -35,7 +41,9 @@ export type HelpersOptions = {
  */
 export function helpers(options: HelpersOptions) {
 	const registry = new HelperRegistryBrowser();
-	registry.load(options.handlebars ?? options.hbs);
+	registry.load(options.handlebars ?? options.hbs, undefined, {
+		legacyBlockHelpers: options.legacyBlockHelpers,
+	});
 }
 
 /**
@@ -68,6 +76,12 @@ export type FumanchuOptions = {
 	handlebars?: typeof HandlebarsLib;
 	filter?: HelperFilter;
 	caching?: boolean | CacheableMemory | CacheableMemoryOptions;
+	/**
+	 * Make the comparison helpers, `isEmpty`, and `startsWith` also work as block helpers,
+	 * as in handlebars-helpers.
+	 * @default false
+	 */
+	legacyBlockHelpers?: boolean;
 };
 
 /**
@@ -82,7 +96,9 @@ export function fumanchu(options?: FumanchuOptions) {
 	} else if (Object.keys(HandlebarsLib.partials).length > 0) {
 		handlebars.registerPartial(HandlebarsLib.partials);
 	}
-	registry.load(handlebars, options?.filter);
+	// The helpers and the cache key use the same value, so that they always agree.
+	const legacyBlockHelpers = Boolean(options?.legacyBlockHelpers);
+	registry.load(handlebars, options?.filter, { legacyBlockHelpers });
 
 	if (options?.caching) {
 		let cache: CacheableMemory;
@@ -102,9 +118,14 @@ export function fumanchu(options?: FumanchuOptions) {
 			input: string,
 			compileOptions?: HbsCompileOptions,
 		) => {
-			const key = compileOptions
-				? `${input}\0${JSON.stringify(compileOptions)}`
-				: input;
+			// Instances can share a cache. Put the helper mode in the key,
+			// so that the modes do not share compiled templates.
+			// JSON encoding keeps the fields apart, so that two keys cannot be equal.
+			const key = JSON.stringify([
+				legacyBlockHelpers,
+				input,
+				compileOptions ?? null,
+			]);
 			const cached = cache.get<HbsCompiledTemplate>(key);
 			if (cached) {
 				return cached;

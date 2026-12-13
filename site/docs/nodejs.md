@@ -99,6 +99,21 @@ const hbs1 = fumanchu({ caching: cache });
 const hbs2 = fumanchu({ caching: cache }); // shares the same cache as hbs1
 ```
 
+## Legacy block helpers
+
+The comparison helpers return a boolean. Use them in a subexpression, for example `{{#if (eq a b)}}`. In `handlebars-helpers`, you can also use them directly as a block, for example `{{#eq a b}}...{{/eq}}`. To keep this behavior, set `legacyBlockHelpers: true`. The default is `false`.
+
+```javascript
+import { fumanchu } from '@jaredwray/fumanchu';
+
+const handlebars = fumanchu({ legacyBlockHelpers: true });
+handlebars.compile('{{#eq a 5}}yes{{else}}no{{/eq}}')({ a: 5 }); // 'yes'
+```
+
+You can also pass the option to `helpers()`: `helpers({ handlebars, legacyBlockHelpers: true })`. The `load()` and `swap()` functions of `HelperRegistry` accept it as their last argument, for example `registry.swap(handlebars, { legacyBlockHelpers: true })`.
+
+The option applies to the helpers in the [comparison](/docs/helpers/comparison/) category, but not to `default`. It also applies to [isEmpty](/docs/helpers/collection/) and [startsWith](/docs/helpers/string/).
+
 ## Available helpers
 
 The Node build registers every helper below. See the category pages for parameters and examples.
@@ -117,6 +132,7 @@ The Node build registers every helper below. See the category pages for paramete
 | [array](/docs/helpers/array/) | `isArray` | Returns true if `value` is an es5 array. |
 | [array](/docs/helpers/array/) | `itemAt` | Returns the item from `array` at index `idx`. |
 | [array](/docs/helpers/array/) | `equalsLength` | Returns true if the length of the given value equals the given length. |
+| [array](/docs/helpers/array/) | `lengthEqual` | Alias for `equalsLength`. |
 | [array](/docs/helpers/array/) | `some` | Block helper that returns the block if the callback returns true for some value in the given array. |
 | [array](/docs/helpers/array/) | `eachIndex` | Block helper that iterates an array and exposes `item` and `index`. |
 | [array](/docs/helpers/array/) | `withAfter` | Use the items in the array _after_ the specified index as context inside a block. |

@@ -423,7 +423,7 @@ describe("inArray", () => {
 		array: unknown,
 		value: unknown,
 		options?: BlockHelperOptions,
-	) => string;
+	) => string | boolean;
 
 	const inArrayFn = getHelper("inArray") as InArrayHelper;
 
@@ -462,14 +462,11 @@ describe("inArray", () => {
 		expect(result).toBe("");
 	});
 
-	it("returns empty string when options is not provided", () => {
-		const result = inArrayFn.call({}, ["a", "b"], "a", undefined);
-		expect(result).toBe("");
-	});
-
-	it("returns empty string when value is found but no fn provided", () => {
-		const result = inArrayFn.call({}, ["a", "b"], "a", {});
-		expect(result).toBe("");
+	it("returns a boolean when it is not used as a block", () => {
+		expect(inArrayFn.call({}, ["a", "b"], "a", undefined)).toBe(true);
+		expect(inArrayFn.call({}, ["a", "b"], "a", {})).toBe(true);
+		expect(inArrayFn.call({}, ["a", "b"], "c", {})).toBe(false);
+		expect(inArrayFn.call({}, "not array", "a", {})).toBe(false);
 	});
 
 	it("returns empty string when value is not found and no inverse provided", () => {
@@ -496,6 +493,20 @@ describe("inArray", () => {
 
 		const withMatch = template({ array: ["a", "b", "d"] });
 		expect(withMatch).toBe("  found");
+	});
+	it("works inline and in a subexpression", () => {
+		const handlebars = fumanchu();
+		const data = { array: ["a", "b"] };
+		const render = (template: string) => handlebars.compile(template)(data);
+
+		expect(render('{{inArray array "a"}}')).toBe("true");
+		expect(render('{{inArray array "z"}}')).toBe("false");
+		expect(render('{{#if (inArray array "a")}}YES{{else}}NO{{/if}}')).toBe(
+			"YES",
+		);
+		expect(render('{{#if (inArray array "z")}}YES{{else}}NO{{/if}}')).toBe(
+			"NO",
+		);
 	});
 });
 
@@ -655,6 +666,17 @@ describe("equalsLength", () => {
 
 		expect(template({ array: [1, 2] })).toBe("yes");
 		expect(template({ array: [1, 2, 3] })).toBe("no");
+	});
+
+	it("has the lengthEqual alias", () => {
+		const handlebars = fumanchu();
+		const data = { array: [1, 2] };
+		const block = (length: number) =>
+			`{{#lengthEqual array ${length}}}yes{{else}}no{{/lengthEqual}}`;
+
+		expect(handlebars.compile(block(2))(data)).toBe("yes");
+		expect(handlebars.compile(block(3))(data)).toBe("no");
+		expect(handlebars.compile("{{lengthEqual array 2}}")(data)).toBe("true");
 	});
 });
 

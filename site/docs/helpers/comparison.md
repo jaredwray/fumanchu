@@ -7,6 +7,10 @@ order: 8
 
 > **Availability:** Registered in both the Node and browser builds.
 
+> **Block usage:** These helpers return a boolean. Use them in a subexpression, for example `{{#if (eq a b)}}`. To use them directly as a block, for example `{{#eq a b}}...{{/eq}}`, set the `legacyBlockHelpers` option. See [Legacy block helpers](/docs/nodejs/#legacy-block-helpers).
+
+> **The `compare` hash argument:** These helpers can read their second value from the `compare` hash argument, as in `handlebars-helpers`: `eq`, `gt`, `gte`, `is`, `isnt`, `lt`, `lte`, `unlessEq`, `unlessGt`, `unlessGteq`, `unlessLt`, and `unlessLteq`. For example, `{{eq a compare=5}}` gives the same result as `{{eq a 5}}`.
+
 ## Table of Contents
 
 ## {{and}}
