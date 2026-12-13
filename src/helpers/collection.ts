@@ -1,3 +1,4 @@
+import Handlebars from "handlebars";
 import type { Helper } from "../helper-registry.js";
 
 const isEmpty = (collection?: unknown): boolean => {
@@ -8,26 +9,30 @@ const isEmpty = (collection?: unknown): boolean => {
 	return false;
 };
 
-const iterate = <T>(
-	collection: Record<string, T> | T[] | undefined | null,
-	fn: (value: T, key: string | number) => string,
-	inverse?: () => string,
-): string => {
-	if (Array.isArray(collection)) {
-		let result = "";
-		for (let i = 0; i < collection.length; i++) {
-			result += fn(collection[i], i);
-		}
-		return result;
+const iterate = function (
+	this: unknown,
+	collection: unknown,
+	options?: Handlebars.HelperOptions,
+): string {
+	if (typeof options?.fn !== "function") return "";
+	if (isEmpty(collection) || typeof collection !== "object") {
+		return options.inverse(this);
 	}
-	if (collection && typeof collection === "object") {
-		let result = "";
-		for (const key of Object.keys(collection)) {
-			result += fn((collection as Record<string, T>)[key], key);
-		}
-		return result;
+
+	const isArray = Array.isArray(collection);
+	const entries = isArray
+		? collection.entries()
+		: Object.entries(collection as object);
+	const data = Object.assign(
+		Handlebars.createFrame(options.data),
+		options.hash,
+	);
+	let result = "";
+	for (const [key, value] of entries) {
+		data[isArray ? "index" : "key"] = key;
+		result += options.fn(value, { data });
 	}
-	return inverse ? inverse() : "";
+	return result;
 };
 
 export const helpers: Helper[] = [

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { helpers } from "../../src/helpers/collection.js";
+import { fumanchu } from "../../src/index.node.js";
 
 type HelperFn = (...args: unknown[]) => unknown;
 
@@ -32,33 +33,63 @@ describe("isEmpty", () => {
 });
 
 describe("iterate", () => {
-	const iterateFn = getHelper("iterate");
-	it("iterates over an object", () => {
-		const obj = { a: "aaa", b: "bbb", c: "ccc" };
-		expect(iterateFn(obj, (v) => v)).toBe("aaabbbccc");
-	});
-	it("exposes keys for object iteration", () => {
-		const obj = { a: "aaa", b: "bbb", c: "ccc" };
-		expect(iterateFn(obj, (_v, key) => key)).toBe("abc");
-	});
-	it("iterates over an array", () => {
-		const arr = [{ name: "a" }, { name: "b" }, { name: "c" }];
-		expect(iterateFn(arr, (v) => v.name)).toBe("abc");
-	});
-	it("exposes index for arrays", () => {
-		const arr = [{ name: "a" }, { name: "b" }, { name: "c" }];
-		expect(iterateFn(arr, (_v, idx) => String(idx))).toBe("012");
-	});
-	it("returns inverse result for falsey collections", () => {
+	const render = (template: string, data: unknown): string =>
+		fumanchu().compile(template)(data);
+
+	it("renders the block for each array item with @index", () => {
 		expect(
-			iterateFn(
-				undefined,
-				() => "A",
-				() => "B",
+			render("{{#iterate list}}{{@index}}:{{name}} {{/iterate}}", {
+				list: [{ name: "a" }, { name: "b" }],
+			}),
+		).toBe("0:a 1:b ");
+		expect(
+			render(
+				"{{#iterate list}}{{#if (eq @index 1)}}{{this}}{{/if}}{{/iterate}}",
+				{
+					list: ["a", "b"],
+				},
 			),
-		).toBe("B");
+		).toBe("b");
 	});
-	it("returns empty string when inverse is not provided", () => {
-		expect(iterateFn(undefined, () => "A")).toBe("");
+	it("ignores named properties of an array", () => {
+		expect(
+			render("{{#iterate list}}{{@index}}:{{this}} {{/iterate}}", {
+				list: Object.assign(["a"], { extra: "b" }),
+			}),
+		).toBe("0:a ");
+	});
+	it("renders the block for each object property with @key", () => {
+		expect(
+			render("{{#iterate person}}{{@key}}:{{this}} {{/iterate}}", {
+				person: { name: "John", age: 30 },
+			}),
+		).toBe("name:John age:30 ");
+	});
+	it.each([
+		["undefined", undefined],
+		["null", null],
+		["an empty array", []],
+		["an empty object", {}],
+		["a string", "abc"],
+		["a number", 5],
+	])("renders the inverse block for %s", (_name, value) => {
+		expect(
+			render("{{#iterate value}}item{{else}}none for {{user}}{{/iterate}}", {
+				value,
+				user: "Ann",
+			}),
+		).toBe("none for Ann");
+		expect(render("{{#iterate value}}item{{/iterate}}", { value })).toBe("");
+	});
+	it("gives access to the outer loop, the root, and hash arguments", () => {
+		expect(
+			render(
+				"{{#iterate rows}}{{#iterate this sep='-'}}{{@../index}}{{@sep}}{{@index}}{{@root.unit}} {{/iterate}}{{/iterate}}",
+				{ rows: [["a"], ["b", "c"]], unit: "x" },
+			),
+		).toBe("0-0x 1-0x 1-1x ");
+	});
+	it("returns an empty string when it is not used as a block", () => {
+		expect(render("{{iterate list}}", { list: ["a"] })).toBe("");
 	});
 });

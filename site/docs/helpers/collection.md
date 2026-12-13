@@ -52,14 +52,15 @@ To use the helper directly as a block, for example `{{#isEmpty array}}...{{/isEm
 
 ## {{iterate}}
 
-Block helper that iterates over an array or object. If an array is given, it iterates over each element with its index. If an object is given, it iterates over each key-value pair. If the collection is null/undefined or not iterable, the inverse block is returned.
+Block helper that iterates over an array or object. If an array is given, it iterates over each element with its index. If an object is given, it iterates over each key-value pair. If the collection is empty, null/undefined, or not an array or object, the inverse block is returned.
 
 **Params**
 
 * `collection` **{Object|Array}**: The collection to iterate over
-* `fn` **{Function}**: The block function called for each item, receives `(value, key/index)`
-* `inverse` **{Function}**: Optional inverse block if collection is empty or invalid
+* `options` **{Object}**: Handlebars options object. Hash arguments are available in the block as `@` variables
 * `returns` **{String}**
+
+The item is the context of the block. `@index` is the array index, and `@key` is the property name.
 
 **Example**
 
