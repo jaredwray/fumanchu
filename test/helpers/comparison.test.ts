@@ -193,6 +193,18 @@ describe("utility helpers", () => {
 			expect(legacy.compile(block(falseValue))(data)).toBe("NO");
 		},
 	);
+	it.each(compareHashCases)(
+		"%s keeps a second value that has a lookupProperty function",
+		(name) => {
+			// Handlebars options have a `lookupProperty` function. A data object can also have one.
+			const template = fumanchu().compile(`{{${name} a b}}`);
+			const plain = {};
+			const lookalike = { lookupProperty: () => undefined };
+			expect(template({ a: lookalike, b: lookalike })).toBe(
+				template({ a: plain, b: plain }),
+			);
+		},
+	);
 	it("unless helpers", () => {
 		const unlessEq = getHelper("unlessEq");
 		const unlessGt = getHelper("unlessGt");
