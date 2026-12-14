@@ -1,3 +1,4 @@
+import Handlebars from "handlebars";
 import type { Helper } from "../helper-registry.js";
 
 const isEmpty = (collection?: unknown): boolean => {
@@ -8,26 +9,46 @@ const isEmpty = (collection?: unknown): boolean => {
 	return false;
 };
 
-const iterate = <T>(
-	collection: Record<string, T> | T[] | undefined | null,
-	fn: (value: T, key: string | number) => string,
-	inverse?: () => string,
-): string => {
-	if (Array.isArray(collection)) {
-		let result = "";
-		for (let i = 0; i < collection.length; i++) {
-			result += fn(collection[i], i);
-		}
-		return result;
+/**
+ * The function returns the key and the value of each item of a collection.
+ * For an array or other iterable, the key is the position of the item.
+ */
+const toEntries = (collection: unknown): Array<[string | number, unknown]> => {
+	if (collection === null || typeof collection !== "object") return [];
+	if (Symbol.iterator in collection) {
+		return Array.from(collection as Iterable<unknown>, (value, index) => [
+			index,
+			value,
+		]);
 	}
-	if (collection && typeof collection === "object") {
-		let result = "";
-		for (const key of Object.keys(collection)) {
-			result += fn((collection as Record<string, T>)[key], key);
-		}
-		return result;
+	return Object.entries(collection);
+};
+
+const iterate = function (
+	this: unknown,
+	collection: unknown,
+	options?: Handlebars.HelperOptions,
+): string {
+	if (typeof options?.fn !== "function") return "";
+	const data = Object.assign(
+		Handlebars.createFrame(options.data),
+		options.hash,
+	);
+	const entries = toEntries(collection);
+	if (entries.length === 0) {
+		return options.inverse(this, { data });
 	}
-	return inverse ? inverse() : "";
+
+	let result = "";
+	for (const [index, [key, value]] of entries.entries()) {
+		// Set each loop variable, so that the block does not get one from an outer loop.
+		data.key = key;
+		data.index = index;
+		data.first = index === 0;
+		data.last = index === entries.length - 1;
+		result += options.fn(value, { data, blockParams: [value, key] });
+	}
+	return result;
 };
 
 export const helpers: Helper[] = [
