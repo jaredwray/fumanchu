@@ -3,6 +3,9 @@ import type { Helper } from "../helper-registry.js";
 const isEmpty = (collection?: unknown): boolean => {
 	if (collection == null) return true;
 	if (Array.isArray(collection)) return collection.length === 0;
+	// A Set or a Map has no own keys, so use its size.
+	if (collection instanceof Set || collection instanceof Map)
+		return collection.size === 0;
 	if (typeof collection === "object")
 		return Object.keys(collection).length === 0;
 	return false;
