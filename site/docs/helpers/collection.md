@@ -52,15 +52,24 @@ To use the helper directly as a block, for example `{{#isEmpty array}}...{{/isEm
 
 ## {{iterate}}
 
-Block helper that iterates over an array or object. If an array is given, it iterates over each element with its index. If an object is given, it iterates over each key-value pair. If the collection is empty, null/undefined, or not an array or object, the inverse block is returned.
+Block helper that iterates over an array, an object, or another iterable such as a `Set`. If an array is given, it iterates over each element with its index. If an object is given, it iterates over each key-value pair. If the collection is empty, null/undefined, or not an object, the inverse block is returned.
 
 **Params**
 
-* `collection` **{Object|Array}**: The collection to iterate over
+* `collection` **{Object|Array|Iterable}**: The collection to iterate over
 * `options` **{Object}**: Handlebars options object. Hash arguments are available in the block and the inverse block as `@` variables
 * `returns` **{String}**
 
-The item is the context of the block. `@index` is the array index, and `@key` is the property name.
+The item is the context of the block. The block has these variables, as in the built-in `each` helper:
+
+* `@index`: The position of the item, from 0
+* `@key`: The property name of an object, or the position of the item for an array or other iterable
+* `@first`: `true` for the first item
+* `@last`: `true` for the last item
+
+Block parameters give the item and its key, for example `{{#iterate object as |value key|}}`.
+
+For an iterable that is not an array, the helper iterates over the items that the iterable gives. For a `Map`, each item is a `[key, value]` pair.
 
 **Example**
 
@@ -83,6 +92,10 @@ The item is the context of the block. `@index` is the array index, and `@key` is
   name: John
   age: 30
 -->
+
+<!-- array: ['a', 'b', 'c'] -->
+{{#iterate array as |item index|}}{{index}}={{item}}{{#unless @last}}, {{/unless}}{{/iterate}}
+<!-- results in: '0=a, 1=b, 2=c' -->
 
 <!-- With inverse block for empty/invalid collections -->
 {{#iterate emptyArray}}

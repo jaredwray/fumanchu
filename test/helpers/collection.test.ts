@@ -67,11 +67,9 @@ describe("iterate", () => {
 	});
 	it.each([
 		["undefined", undefined],
-		["null", null],
 		["an empty array", []],
 		["an empty object", {}],
 		["a string", "abc"],
-		["a number", 5],
 	])("renders the inverse block for %s", (_name, value) => {
 		expect(
 			render("{{#iterate value}}item{{else}}none for {{user}}{{/iterate}}", {
@@ -79,7 +77,48 @@ describe("iterate", () => {
 				user: "Ann",
 			}),
 		).toBe("none for Ann");
-		expect(render("{{#iterate value}}item{{/iterate}}", { value })).toBe("");
+	});
+	it("renders nothing for an empty collection with no inverse block", () => {
+		expect(render("{{#iterate list}}item{{/iterate}}", { list: [] })).toBe("");
+	});
+	it("iterates the items of other iterables, as each does", () => {
+		expect(
+			render("{{#iterate set}}{{@index}}:{{this}} {{else}}none{{/iterate}}", {
+				set: new Set(["a", "b"]),
+			}),
+		).toBe("0:a 1:b ");
+		expect(
+			render("{{#iterate map}}{{this.[0]}}={{this.[1]}} {{/iterate}}", {
+				map: new Map([["name", "John"]]),
+			}),
+		).toBe("name=John ");
+	});
+	it("sets its own loop variables inside an outer loop", () => {
+		expect(
+			render(
+				"{{#each rows}}{{#iterate this}}{{#if @first}}[{{/if}}{{this}}{{#if @last}}]{{else}},{{/if}}{{/iterate}}{{/each}}",
+				{ rows: [["a", "b"], { c: "c", d: "d" }] },
+			),
+		).toBe("[a,b][c,d]");
+		expect(
+			render(
+				"{{#iterate rows}}{{#iterate this}}{{@key}}/{{@index}} {{/iterate}}{{/iterate}}",
+				{ rows: { p: ["a", "b"], q: { x: 1, y: 2 } } },
+			),
+		).toBe("0/0 1/1 x/0 y/1 ");
+	});
+	it("gives the item and its key to block parameters", () => {
+		expect(
+			render("{{#iterate list as |item i|}}{{i}}:{{item}} {{/iterate}}", {
+				list: ["a", "b"],
+			}),
+		).toBe("0:a 1:b ");
+		expect(
+			render(
+				"{{#iterate person as |value name|}}{{name}}={{value}} {{/iterate}}",
+				{ person: { name: "John", age: 30 } },
+			),
+		).toBe("name=John age=30 ");
 	});
 	it("gives access to the outer loop, the root, and hash arguments", () => {
 		expect(

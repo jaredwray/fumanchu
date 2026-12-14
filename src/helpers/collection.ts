@@ -9,6 +9,21 @@ const isEmpty = (collection?: unknown): boolean => {
 	return false;
 };
 
+/**
+ * The function returns the key and the value of each item of a collection.
+ * For an array or other iterable, the key is the position of the item.
+ */
+const toEntries = (collection: unknown): Array<[string | number, unknown]> => {
+	if (collection === null || typeof collection !== "object") return [];
+	if (Symbol.iterator in collection) {
+		return Array.from(collection as Iterable<unknown>, (value, index) => [
+			index,
+			value,
+		]);
+	}
+	return Object.entries(collection);
+};
+
 const iterate = function (
 	this: unknown,
 	collection: unknown,
@@ -19,18 +34,19 @@ const iterate = function (
 		Handlebars.createFrame(options.data),
 		options.hash,
 	);
-	if (isEmpty(collection) || typeof collection !== "object") {
+	const entries = toEntries(collection);
+	if (entries.length === 0) {
 		return options.inverse(this, { data });
 	}
 
-	const isArray = Array.isArray(collection);
-	const entries = isArray
-		? collection.entries()
-		: Object.entries(collection as object);
 	let result = "";
-	for (const [key, value] of entries) {
-		data[isArray ? "index" : "key"] = key;
-		result += options.fn(value, { data });
+	for (const [index, [key, value]] of entries.entries()) {
+		// Set each loop variable, so that the block does not get one from an outer loop.
+		data.key = key;
+		data.index = index;
+		data.first = index === 0;
+		data.last = index === entries.length - 1;
+		result += options.fn(value, { data, blockParams: [value, key] });
 	}
 	return result;
 };
