@@ -30,6 +30,14 @@ describe("isEmpty", () => {
 	it("returns false for non-collection values", () => {
 		expect(isEmptyFn(5)).toBe(false);
 	});
+	it.each([
+		["a Set with items", new Set(["a"]), false],
+		["a Map with items", new Map([["a", 1]]), false],
+		["an empty Set", new Set(), true],
+		["an empty Map", new Map(), true],
+	])("uses the size of %s", (_name, collection, expected) => {
+		expect(isEmptyFn(collection)).toBe(expected);
+	});
 });
 
 describe("iterate", () => {

@@ -16,13 +16,14 @@ Inline, subexpression, or block helper that returns true (or the block) if the g
 A collection is considered empty if:
 - It is `null` or `undefined`
 - It is an array with length 0
+- It is a `Set` or a `Map` with size 0
 - It is an object with no keys
 
 To use the helper directly as a block, for example `{{#isEmpty array}}...{{/isEmpty}}`, set the `legacyBlockHelpers` option. See [Legacy block helpers](/docs/nodejs/#legacy-block-helpers).
 
 **Params**
 
-* `collection` **{Array|Object}**: The collection to check
+* `collection` **{Array|Object|Set|Map}**: The collection to check
 * `returns` **{Boolean}**
 
 **Example**
