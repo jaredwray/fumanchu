@@ -28,17 +28,19 @@ export type HelpersOptions = {
 	handlebars?: typeof HandlebarsLib;
 	hbs?: typeof HandlebarsLib;
 	/**
-	 * Make the comparison helpers, `isEmpty`, and `startsWith` also work as block helpers,
-	 * as in handlebars-helpers.
+	 * Make the helpers work as in handlebars-helpers 0.10.0.
+	 * The comparison helpers, `isEmpty`, and `startsWith` also work as block helpers.
+	 * `isTruthy` and `isFalsey` use the falsey rules of handlebars-helpers 0.10.0.
+	 * @default false
+	 */
+	legacy?: boolean;
+	/**
+	 * Make the comparison helpers, `isEmpty`, and `startsWith` also work as block helpers.
+	 * This option does not change the falsey rules.
+	 * @deprecated Use the `legacy` option.
 	 * @default false
 	 */
 	legacyBlockHelpers?: boolean;
-	/**
-	 * Make `isTruthy` and `isFalsey` use the rules of handlebars-helpers 0.10.0.
-	 * An empty array or an empty object is falsey, and fewer words are falsey.
-	 * @default false
-	 */
-	legacyFalsey?: boolean;
 };
 
 /**
@@ -48,8 +50,8 @@ export type HelpersOptions = {
 export function helpers(options: HelpersOptions) {
 	const registry = new HelperRegistry();
 	registry.load(options.handlebars ?? options.hbs, undefined, {
+		legacy: options.legacy,
 		legacyBlockHelpers: options.legacyBlockHelpers,
-		legacyFalsey: options.legacyFalsey,
 	});
 }
 
@@ -80,17 +82,19 @@ export type FumanchuOptions = {
 	filter?: HelperFilter;
 	caching?: boolean | CacheableMemory | CacheableMemoryOptions;
 	/**
-	 * Make the comparison helpers, `isEmpty`, and `startsWith` also work as block helpers,
-	 * as in handlebars-helpers.
+	 * Make the helpers work as in handlebars-helpers 0.10.0.
+	 * The comparison helpers, `isEmpty`, and `startsWith` also work as block helpers.
+	 * `isTruthy` and `isFalsey` use the falsey rules of handlebars-helpers 0.10.0.
+	 * @default false
+	 */
+	legacy?: boolean;
+	/**
+	 * Make the comparison helpers, `isEmpty`, and `startsWith` also work as block helpers.
+	 * This option does not change the falsey rules.
+	 * @deprecated Use the `legacy` option.
 	 * @default false
 	 */
 	legacyBlockHelpers?: boolean;
-	/**
-	 * Make `isTruthy` and `isFalsey` use the rules of handlebars-helpers 0.10.0.
-	 * An empty array or an empty object is falsey, and fewer words are falsey.
-	 * @default false
-	 */
-	legacyFalsey?: boolean;
 };
 
 /**
@@ -108,12 +112,9 @@ export function fumanchu(options?: FumanchuOptions) {
 		handlebars.registerPartial(HandlebarsLib.partials);
 	}
 	// The helpers and the cache key use the same value, so that they always agree.
-	const legacyBlockHelpers = Boolean(options?.legacyBlockHelpers);
-	const legacyFalsey = Boolean(options?.legacyFalsey);
-	registry.load(handlebars, options?.filter, {
-		legacyBlockHelpers,
-		legacyFalsey,
-	});
+	const legacy = Boolean(options?.legacy);
+	const legacyBlockHelpers = legacy || Boolean(options?.legacyBlockHelpers);
+	registry.load(handlebars, options?.filter, { legacy, legacyBlockHelpers });
 
 	if (options?.caching) {
 		let cache: CacheableMemory;
@@ -137,8 +138,8 @@ export function fumanchu(options?: FumanchuOptions) {
 			// so that the modes do not share compiled templates.
 			// JSON encoding keeps the fields apart, so that two keys cannot be equal.
 			const key = JSON.stringify([
+				legacy,
 				legacyBlockHelpers,
-				legacyFalsey,
 				input,
 				compileOptions ?? null,
 			]);

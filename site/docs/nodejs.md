@@ -99,33 +99,26 @@ const hbs1 = fumanchu({ caching: cache });
 const hbs2 = fumanchu({ caching: cache }); // shares the same cache as hbs1
 ```
 
-## Legacy block helpers
+## Legacy option
 
-The comparison helpers return a boolean. Use them in a subexpression, for example `{{#if (eq a b)}}`. In `handlebars-helpers`, you can also use them directly as a block, for example `{{#eq a b}}...{{/eq}}`. To keep this behavior, set `legacyBlockHelpers: true`. The default is `false`.
+Some helpers give a different result than in `handlebars-helpers` 0.10.0. To keep the results of `handlebars-helpers` 0.10.0, set `legacy: true`. The default is `false`.
 
 ```javascript
 import { fumanchu } from '@jaredwray/fumanchu';
 
-const handlebars = fumanchu({ legacyBlockHelpers: true });
+const handlebars = fumanchu({ legacy: true });
 handlebars.compile('{{#eq a 5}}yes{{else}}no{{/eq}}')({ a: 5 }); // 'yes'
-```
-
-You can also pass the option to `helpers()`: `helpers({ handlebars, legacyBlockHelpers: true })`. The `load()` and `swap()` functions of `HelperRegistry` accept it as their last argument, for example `registry.swap(handlebars, { legacyBlockHelpers: true })`.
-
-The option applies to the helpers in the [comparison](/docs/helpers/comparison/) category, but not to `default`. It also applies to [isEmpty](/docs/helpers/collection/) and [startsWith](/docs/helpers/string/).
-
-## Legacy falsey rules
-
-By default, `isTruthy` and `isFalsey` treat `[]` and `{}` as truthy, and they have more falsey words than `handlebars-helpers` 0.10.0. To keep the rules of `handlebars-helpers` 0.10.0, set `legacyFalsey: true`. The default is `false`. See [isFalsey](/docs/helpers/comparison/#isfalsey) for the two sets of rules.
-
-```javascript
-import { fumanchu } from '@jaredwray/fumanchu';
-
-const handlebars = fumanchu({ legacyFalsey: true });
 handlebars.compile('{{isTruthy items}}')({ items: [] }); // 'false'
 ```
 
-You can pass the option to `helpers()`, `load()`, and `swap()` in the same way as `legacyBlockHelpers`.
+You can also pass the option to `helpers()`: `helpers({ handlebars, legacy: true })`. The `load()` and `swap()` functions of `HelperRegistry` accept it as their last argument, for example `registry.swap(handlebars, { legacy: true })`.
+
+The option changes these results:
+
+- **Block usage.** The comparison helpers return a boolean. Use them in a subexpression, for example `{{#if (eq a b)}}`. In `handlebars-helpers`, you can also use them directly as a block, for example `{{#eq a b}}...{{/eq}}`. The option keeps this behavior for the helpers in the [comparison](/docs/helpers/comparison/) category, but not for `default`. It also applies to [isEmpty](/docs/helpers/collection/) and [startsWith](/docs/helpers/string/).
+- **Falsey rules.** By default, `isTruthy` and `isFalsey` treat `[]` and `{}` as truthy, and they have more falsey words than `handlebars-helpers` 0.10.0. The option keeps the rules of `handlebars-helpers` 0.10.0. See [isFalsey](/docs/helpers/comparison/#isfalsey) for the two sets of rules.
+
+The `legacyBlockHelpers` option is deprecated. It changes only the block usage. Use the `legacy` option.
 
 ## Available helpers
 

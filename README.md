@@ -46,8 +46,7 @@ Easily use it as a drop in replacement when using handlebars directly. More than
   * [url](https://fumanchu.org/docs/helpers/url/)
   * [utils](https://fumanchu.org/docs/helpers/utils/)
 * [Caching](#caching)
-* [Legacy Block Helpers](#legacy-block-helpers)
-* [Legacy Falsey Rules](#legacy-falsey-rules)
+* [Legacy Option](#legacy-option)
 * [How to Contribute](#how-to-contribute)
 * [License and Copyright](#license-and-copyright)
 
@@ -198,19 +197,16 @@ const hbs1 = fumanchu({ caching: cache });
 const hbs2 = fumanchu({ caching: cache }); // shares the same cache as hbs1
 ```
 
-# Legacy Block Helpers
+# Legacy Option
 
-In `handlebars-helpers`, you can use a comparison helper directly as a block, for example `{{#eq a b}}...{{else}}...{{/eq}}`. In Fumanchu, the comparison helpers return a boolean. Use them in a subexpression, for example `{{#if (eq a b)}}`. If you use them directly as a block, the template shows `true` or `false`.
-
-To keep this block usage from `handlebars-helpers`, set the `legacyBlockHelpers` option. The default is `false`.
+Some helpers give a different result than in `handlebars-helpers` 0.10.0. To keep the results of `handlebars-helpers` 0.10.0, set the `legacy` option. The default is `false`.
 
 ```javascript
 import { fumanchu } from '@jaredwray/fumanchu';
-const handlebars = fumanchu({ legacyBlockHelpers: true });
+const handlebars = fumanchu({ legacy: true });
 
 handlebars.compile('{{#eq a 5}}yes{{else}}no{{/eq}}')({ a: 5 }); // 'yes'
-handlebars.compile('{{#if (eq a 5)}}yes{{else}}no{{/if}}')({ a: 5 }); // 'yes'
-handlebars.compile('{{eq a 5}}')({ a: 5 }); // 'true'
+handlebars.compile('{{#isTruthy items}}list{{else}}empty{{/isTruthy}}')({ items: [] }); // 'empty'
 ```
 
 The option also works with `helpers()`:
@@ -219,7 +215,7 @@ The option also works with `helpers()`:
 import { helpers } from '@jaredwray/fumanchu';
 import handlebars from 'handlebars';
 
-helpers({ handlebars, legacyBlockHelpers: true });
+helpers({ handlebars, legacy: true });
 ```
 
 The `load()` and `swap()` functions of `HelperRegistry` also accept the option:
@@ -229,11 +225,17 @@ import { HelperRegistry } from '@jaredwray/fumanchu';
 import handlebars from 'handlebars';
 
 const registry = new HelperRegistry();
-registry.load(handlebars, undefined, { legacyBlockHelpers: true });
-registry.swap(handlebars, { legacyBlockHelpers: true });
+registry.load(handlebars, undefined, { legacy: true });
+registry.swap(handlebars, { legacy: true });
 ```
 
-The option applies to these helpers:
+The option changes the block usage and the falsey rules.
+
+## Block Usage
+
+In `handlebars-helpers`, you can use a comparison helper directly as a block, for example `{{#eq a b}}...{{else}}...{{/eq}}`. In Fumanchu, the comparison helpers return a boolean. Use them in a subexpression, for example `{{#if (eq a b)}}`. If you use them directly as a block, the template shows `true` or `false`.
+
+With the `legacy` option, you can use these helpers directly as a block:
 
 * The helpers in the [comparison](https://fumanchu.org/docs/helpers/comparison/) category, but not `default`.
 * [isEmpty](https://fumanchu.org/docs/helpers/collection/) and [startsWith](https://fumanchu.org/docs/helpers/string/).
@@ -242,32 +244,27 @@ In a block, a helper renders the block when its result is true, and the `{{else}
 
 The option does not change the helpers that are block helpers without it, for example `inArray` and `equalsLength`.
 
-# Legacy Falsey Rules
+## Falsey Rules
 
 The `isTruthy` and `isFalsey` helpers use different rules than `handlebars-helpers` 0.10.0:
 
-| Value | `handlebars-helpers` 0.10.0 | Fumanchu default |
+| Value | `handlebars-helpers` 0.10.0 and the `legacy` option | Fumanchu default |
 | --- | --- | --- |
 | `[]` and `{}` | falsey | truthy |
 | Falsey words | `none`, `nil`, `nope`, `no`, `nada`, `0`, `false` | The same words and `nay`, `nah`, `negative`, `nul`, `null`, `nix`, `nyet`, `uh-uh`, `veto`, `zero` |
 
-The comparison of a word ignores letter case. To keep the rules of `handlebars-helpers` 0.10.0, set the `legacyFalsey` option. The default is `false`.
+The comparison of a word ignores letter case.
 
 ```javascript
-import { fumanchu } from '@jaredwray/fumanchu';
-const handlebars = fumanchu({ legacyFalsey: true });
+const handlebars = fumanchu({ legacy: true });
 
 handlebars.compile('{{isTruthy items}}')({ items: [] }); // 'false'
 handlebars.compile('{{isTruthy result}}')({ result: 'Negative' }); // 'true'
 ```
 
-The option also works with `helpers()`, `load()`, and `swap()`, in the same way as `legacyBlockHelpers`. You can set the two options together:
+## The `legacyBlockHelpers` Option
 
-```javascript
-const handlebars = fumanchu({ legacyBlockHelpers: true, legacyFalsey: true });
-
-handlebars.compile('{{#isTruthy items}}list{{else}}empty{{/isTruthy}}')({ items: [] }); // 'empty'
-```
+The `legacyBlockHelpers` option is deprecated. It changes only the block usage, and it does not change the falsey rules. Use the `legacy` option.
 
 ## How to Contribute
 Clone the repository locally refer to the [CONTRIBUTING](CONTRIBUTING.md) guide. If you have any questions please feel free to ask by creating an issue and label it `question`.

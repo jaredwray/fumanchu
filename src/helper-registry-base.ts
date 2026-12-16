@@ -22,19 +22,20 @@ export type HelperFilter = {
 
 export type HelperLoadOptions = {
 	/**
-	 * Make the comparison helpers, `isEmpty`, and `startsWith` also work as block helpers,
-	 * as in handlebars-helpers.
+	 * Make the helpers work as in handlebars-helpers 0.10.0.
+	 * The comparison helpers, `isEmpty`, and `startsWith` also work as block helpers.
 	 * For example, `{{#eq a b}}yes{{else}}no{{/eq}}` renders a block, not `true` or `false`.
+	 * `isTruthy` and `isFalsey` use the falsey rules of handlebars-helpers 0.10.0.
+	 * @default false
+	 */
+	legacy?: boolean;
+	/**
+	 * Make the comparison helpers, `isEmpty`, and `startsWith` also work as block helpers.
+	 * This option does not change the falsey rules.
+	 * @deprecated Use the `legacy` option.
 	 * @default false
 	 */
 	legacyBlockHelpers?: boolean;
-	/**
-	 * Make `isTruthy` and `isFalsey` use the rules of handlebars-helpers 0.10.0.
-	 * An empty array or an empty object is falsey.
-	 * Only "none", "nil", "nope", "no", "nada", "0", and "false" are falsey words.
-	 * @default false
-	 */
-	legacyFalsey?: boolean;
 };
 
 /**
@@ -44,7 +45,7 @@ export type HelperLoadOptions = {
 const legacyBlockHelperNames = new Set(["isEmpty", "startsWith"]);
 
 /**
- * With `legacyFalsey`, these comparison helpers use the rules of handlebars-helpers 0.10.0.
+ * With `legacy`, these comparison helpers use the falsey rules of handlebars-helpers 0.10.0.
  */
 const legacyFalseyHelpers = new Map<string, Helper["fn"]>([
 	["isFalsey", legacyIsFalsey],
@@ -53,19 +54,19 @@ const legacyFalseyHelpers = new Map<string, Helper["fn"]>([
 
 /**
  * The function returns the function to register for a helper.
- * With `legacyFalsey`, it uses the legacy function of `isTruthy` and `isFalsey`.
- * With `legacyBlockHelpers`, it wraps each helper that returns a condition.
+ * With `legacy`, it uses the legacy function of `isTruthy` and `isFalsey`.
+ * With `legacy` or `legacyBlockHelpers`, it wraps each helper that returns a condition.
  */
 const helperFunction = (
 	helper: Helper,
 	options?: HelperLoadOptions,
 ): Helper["fn"] => {
 	const legacyFn =
-		options?.legacyFalsey && helper.category === "comparison"
+		options?.legacy && helper.category === "comparison"
 			? legacyFalseyHelpers.get(helper.name)
 			: undefined;
 	const fn = legacyFn ?? helper.fn;
-	if (!options?.legacyBlockHelpers) {
+	if (!options?.legacy && !options?.legacyBlockHelpers) {
 		return fn;
 	}
 

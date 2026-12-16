@@ -135,12 +135,12 @@ const legacyFalsey = (val: any): boolean => {
 };
 
 /**
- * With the `legacyFalsey` option, the registry uses this function for `isFalsey`.
+ * With the `legacy` option, the registry uses this function for `isFalsey`.
  */
 const legacyIsFalsey = (val: any): boolean => legacyFalsey(val);
 
 /**
- * With the `legacyFalsey` option, the registry uses this function for `isTruthy`.
+ * With the `legacy` option, the registry uses this function for `isTruthy`.
  */
 const legacyIsTruthy = (val: any): boolean => !legacyFalsey(val);
 

@@ -19,7 +19,7 @@ A collection is considered empty if:
 - It is a `Set` or a `Map` with size 0
 - It is an object with no keys
 
-To use the helper directly as a block, for example `{{#isEmpty array}}...{{/isEmpty}}`, set the `legacyBlockHelpers` option. See [Legacy block helpers](/docs/nodejs/#legacy-block-helpers).
+To use the helper directly as a block, for example `{{#isEmpty array}}...{{/isEmpty}}`, set the `legacy` option. See [Legacy option](/docs/nodejs/#legacy-option).
 
 **Params**
 
