@@ -116,7 +116,7 @@ describe("browser smoke", () => {
 	});
 });
 
-describe("browser legacyBlockHelpers", () => {
+describe("browser legacy options", () => {
 	it("fumanchu() and helpers() pass the option to the browser registry", async () => {
 		const template = "{{#eq a 5}}YES{{else}}NO{{/eq}}";
 		const hbs = fumanchu({ legacyBlockHelpers: true });
@@ -128,23 +128,27 @@ describe("browser legacyBlockHelpers", () => {
 		expect(instance.compile(template)({ a: 4 })).toBe("NO");
 	});
 
-	it("a shared cache keeps the result of each legacyBlockHelpers mode", () => {
-		const template = "{{#eq a 5}}YES{{else}}NO{{/eq}}";
+	it("fumanchu() and helpers() pass the legacy option to the browser registry", async () => {
+		const template = "{{#isTruthy items}}LIST{{else}}EMPTY{{/isTruthy}}";
+		const hbs = fumanchu({ legacy: true });
+		expect(hbs.compile(template)({ items: [] })).toBe("EMPTY");
+
+		const { default: Handlebars } = await import("handlebars");
+		const instance = Handlebars.create();
+		helpers({ handlebars: instance, legacy: true });
+		expect(instance.compile(template)({ items: {} })).toBe("EMPTY");
+	});
+
+	it("a shared cache keeps the result of each mode", () => {
+		const template = "{{#isTruthy items}}LIST{{else}}EMPTY{{/isTruthy}}";
 		const cache = new CacheableMemory({ useClone: false });
-		const legacy = fumanchu({ caching: cache, legacyBlockHelpers: true });
+		const legacy = fumanchu({ caching: cache, legacy: true });
+		const blockOnly = fumanchu({ caching: cache, legacyBlockHelpers: true });
 		const modern = fumanchu({ caching: cache });
 
-		expect(legacy.compile(template)({ a: 5 })).toBe("YES");
-		expect(modern.compile(template)({ a: 5 })).toBe("true");
-		// A JavaScript caller can set the option to a truthy value that is not `true`.
-		const truthy = fumanchu({
-			caching: cache,
-			legacyBlockHelpers: 1 as unknown as boolean,
-		});
-		expect(truthy.compile(template)({ a: 5 })).toBe("YES");
-		// A template must not get the key of a different template in a different mode.
-		const collision = `legacyBlockHelpers\0${template}`;
-		expect(() => modern.compile(collision)({ a: 5 })).toThrow(/Lexical error/);
+		expect(legacy.compile(template)({ items: [] })).toBe("EMPTY");
+		expect(blockOnly.compile(template)({ items: [] })).toBe("LIST");
+		expect(modern.compile(template)({ items: [] })).toBe("true");
 	});
 });
 

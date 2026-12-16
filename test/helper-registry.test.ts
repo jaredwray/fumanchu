@@ -223,4 +223,17 @@ describe("HelperRegistry Filter", () => {
 		expect(legacy.compile(template)({ a: 5 })).toBe("YES");
 		expect(legacy.compile(template)({ a: 4 })).toBe("NO");
 	});
+
+	test("swap applies the legacy option", () => {
+		const registry = new HelperRegistry();
+		const template = "{{#isTruthy items}}LIST{{else}}EMPTY{{/isTruthy}}";
+
+		const modern = Handlebars.create();
+		registry.swap(modern);
+		expect(modern.compile(template)({ items: [] })).toBe("true");
+
+		const legacy = Handlebars.create();
+		registry.swap(legacy, { legacy: true });
+		expect(legacy.compile(template)({ items: [] })).toBe("EMPTY");
+	});
 });

@@ -68,15 +68,17 @@ const template = handlebars.compile('{{uppercase name}}');
 console.log(template({ name: 'hello' })); // HELLO
 ```
 
-## Legacy block helpers
+## Legacy option
 
-The `legacyBlockHelpers` option works the same way as on Node. Set it to use the comparison helpers, `isEmpty`, and `startsWith` directly as a block, for example `{{#eq a b}}...{{/eq}}`:
+The `legacy` option works the same way as on Node. Set it to keep the results of `handlebars-helpers` 0.10.0. For example, you can use the comparison helpers directly as a block, as in `{{#eq a b}}...{{/eq}}`:
 
 ```javascript
 import { fumanchu } from '@jaredwray/fumanchu/browser';
 
-const handlebars = fumanchu({ legacyBlockHelpers: true });
+const handlebars = fumanchu({ legacy: true });
 ```
+
+See [Legacy option](/docs/nodejs/#legacy-option) for the changes that the option makes.
 
 ## Not available in the browser
 

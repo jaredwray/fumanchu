@@ -1,6 +1,7 @@
 // biome-ignore-all lint/suspicious/noExplicitAny lint/suspicious/noDoubleEquals: helpers accept any values
 import type { Helper } from "../helper-registry.js";
 import { isHandlebarsOptions } from "../utils.js";
+import { typeOf } from "./misc.js";
 
 /**
  * The function returns the second value of a comparison.
@@ -113,6 +114,35 @@ const falsey = (val: any, keywords?: string | string[]): boolean => {
 const isFalsey = (val: any): boolean => falsey(val);
 
 const isTruthy = (val: any): boolean => !falsey(val);
+
+/**
+ * The falsey words of handlebars-helpers 0.10.0, from the `falsey` package 0.3.2.
+ */
+const legacyFalseyWords = ["none", "nil", "nope", "no", "nada", "0", "false"];
+
+/**
+ * The function uses the rules of `falsey` 0.3.2, as in handlebars-helpers 0.10.0.
+ * An empty array, an empty `arguments` object, and an empty plain object are falsey.
+ * A string is falsey when its lowercase value is in `legacyFalseyWords`.
+ */
+const legacyFalsey = (val: any): boolean => {
+	if (!val) return true;
+	const type = typeOf(val);
+	if (type === "array" || type === "arguments") return val.length === 0;
+	if (type === "object") return Object.keys(val).length === 0;
+	const value = typeof val.toLowerCase === "function" ? val.toLowerCase() : val;
+	return legacyFalseyWords.includes(value);
+};
+
+/**
+ * With the `legacy` option, the registry uses this function for `isFalsey`.
+ */
+const legacyIsFalsey = (val: any): boolean => legacyFalsey(val);
+
+/**
+ * With the `legacy` option, the registry uses this function for `isTruthy`.
+ */
+const legacyIsTruthy = (val: any): boolean => !legacyFalsey(val);
 
 const ifEven = (num: any): boolean => typeof num === "number" && num % 2 === 0;
 
@@ -329,6 +359,8 @@ export {
 	isFalsey,
 	isnt,
 	isTruthy,
+	legacyIsFalsey,
+	legacyIsTruthy,
 	lt,
 	lte,
 	neither,

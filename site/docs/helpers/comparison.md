@@ -7,7 +7,7 @@ order: 8
 
 > **Availability:** Registered in both the Node and browser builds.
 
-> **Block usage:** These helpers return a boolean. Use them in a subexpression, for example `{{#if (eq a b)}}`. To use them directly as a block, for example `{{#eq a b}}...{{/eq}}`, set the `legacyBlockHelpers` option. See [Legacy block helpers](/docs/nodejs/#legacy-block-helpers).
+> **Block usage:** These helpers return a boolean. Use them in a subexpression, for example `{{#if (eq a b)}}`. To use them directly as a block, for example `{{#eq a b}}...{{/eq}}`, set the `legacy` option. See [Legacy option](/docs/nodejs/#legacy-option).
 
 > **The `compare` hash argument:** These helpers can read their second value from the `compare` hash argument, as in `handlebars-helpers`: `eq`, `gt`, `gte`, `is`, `isnt`, `lt`, `lte`, `unlessEq`, `unlessGt`, `unlessGteq`, `unlessLt`, and `unlessLteq`. For example, `{{eq a compare=5}}` gives the same result as `{{eq a 5}}`.
 
@@ -209,7 +209,14 @@ The helper returns true if `value` has `pattern`.
 
 ## {{isFalsey}}
 
-Returns true if the given `value` is falsey. Recognizes common falsey keywords like "false", "no", "none", "null", "0", "nope", etc.
+Returns true if the given `value` is falsey. These values are falsey:
+
+* A value that JavaScript treats as false, for example `0`, `""`, `null`, or `undefined`.
+* One of these words, in any letter case: `0`, `false`, `nada`, `nil`, `nay`, `nah`, `negative`, `no`, `none`, `nope`, `nul`, `null`, `nix`, `nyet`, `uh-uh`, `veto`, `zero`.
+
+An empty array and an empty object are not falsey.
+
+With the `legacy` option, the helper uses the rules of `handlebars-helpers` 0.10.0. An empty array and an empty object are falsey. Only `none`, `nil`, `nope`, `no`, `nada`, `0`, and `false` are falsey words. See [Legacy option](/docs/nodejs/#legacy-option).
 
 **Params**
 
@@ -231,7 +238,7 @@ Returns true if the given `value` is falsey. Recognizes common falsey keywords l
 
 ## {{isTruthy}}
 
-Returns true if the given `value` is truthy (not falsey).
+Returns true if the given `value` is truthy (not falsey). The rules are the opposite of the [isFalsey](#isfalsey) rules, also with the `legacy` option.
 
 **Params**
 

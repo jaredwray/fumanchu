@@ -349,3 +349,77 @@ describe("fumanchu legacyBlockHelpers", () => {
 		expect(render(hbs, "{{#gt b a}}YES{{else}}NO{{/gt}}")).toBe("NO");
 	});
 });
+
+describe("fumanchu legacy", () => {
+	const emptyArguments = (function () {
+		// biome-ignore lint/complexity/noArguments: falsey 0.3.2 has a rule for an arguments object
+		return arguments;
+	})();
+
+	// The value, the isTruthy result by default, and the isTruthy result of handlebars-helpers 0.10.0.
+	const cases: Array<
+		[label: string, value: unknown, modern: boolean, legacy: boolean]
+	> = [
+		["an empty array", [], true, false],
+		["an array with an item", ["x"], true, true],
+		["an empty arguments object", emptyArguments, true, false],
+		["an empty object", {}, true, false],
+		["an object with a key", { a: 1 }, true, true],
+		["an empty Set", new Set(), true, true],
+		['"Negative"', "Negative", false, true],
+		['"Zero"', "Zero", false, true],
+		['"null"', "null", false, true],
+		['"NO"', "NO", false, false],
+		['"0"', "0", false, false],
+		['"false"', "false", false, false],
+		['"yes"', "yes", true, true],
+		["0", 0, false, false],
+		["1", 1, true, true],
+	];
+
+	// With `legacy`, a helper renders a block. An empty array gives the inverse block.
+	const blockTemplate = "{{#isTruthy items}}LIST{{else}}EMPTY{{/isTruthy}}";
+
+	test.each(cases)(
+		"isTruthy and isFalsey give the expected result for %s",
+		(_label, value, modern, legacy) => {
+			const template = "{{isTruthy value}} {{isFalsey value}}";
+			const expected = (truthy: boolean) => `${truthy} ${!truthy}`;
+			expect(fumanchu().compile(template)({ value })).toBe(expected(modern));
+			expect(fumanchu({ legacy: true }).compile(template)({ value })).toBe(
+				expected(legacy),
+			);
+		},
+	);
+
+	test("sets the block usage and the legacy falsey rules together", () => {
+		const template = fumanchu({ legacy: true }).compile(blockTemplate);
+		expect(template({ items: [] })).toBe("EMPTY");
+		expect(template({ items: ["x"] })).toBe("LIST");
+	});
+
+	test("legacyBlockHelpers sets the block usage and keeps the default falsey rules", () => {
+		const template = fumanchu({ legacyBlockHelpers: true }).compile(
+			blockTemplate,
+		);
+		expect(template({ items: [] })).toBe("LIST");
+	});
+
+	test("a shared cache keeps the result of each mode", () => {
+		const cache = new CacheableMemory({ useClone: false });
+		const modern = fumanchu({ caching: cache });
+		const blockOnly = fumanchu({ caching: cache, legacyBlockHelpers: true });
+		const legacy = fumanchu({ caching: cache, legacy: true });
+
+		expect(modern.compile(blockTemplate)({ items: [] })).toBe("true");
+		expect(blockOnly.compile(blockTemplate)({ items: [] })).toBe("LIST");
+		expect(legacy.compile(blockTemplate)({ items: [] })).toBe("EMPTY");
+		expect(modern.compile(blockTemplate)({ items: [] })).toBe("true");
+	});
+
+	test("helpers() applies the option to a Handlebars instance", () => {
+		const hbs = Handlebars.create();
+		helpers({ handlebars: hbs, legacy: true });
+		expect(hbs.compile(blockTemplate)({ items: [] })).toBe("EMPTY");
+	});
+});
