@@ -131,31 +131,31 @@ See the category pages for parameters and examples.
 | [code](/docs/helpers/code/) | `jsfiddle` | Generate the HTML for a jsFiddle iframe with the given options. |
 | [collection](/docs/helpers/collection/) | `isEmpty` | Returns true if the given collection is empty. |
 | [collection](/docs/helpers/collection/) | `iterate` | Block helper that iterates over an array or object. |
-| [comparison](/docs/helpers/comparison/) | `and` | Helper that renders the block if **all** of the given values are truthy. |
-| [comparison](/docs/helpers/comparison/) | `compare` | Render a block when a comparison of the first and third arguments returns true. |
-| [comparison](/docs/helpers/comparison/) | `contains` | Block helper that renders the block if `collection` has the given `value`, otherwise the inverse block is rendered (if specified). |
+| [comparison](/docs/helpers/comparison/) | `and` | The helper returns true if **all** of the given values are truthy. |
+| [comparison](/docs/helpers/comparison/) | `compare` | The helper returns true if the comparison of the first and third arguments is true. |
+| [comparison](/docs/helpers/comparison/) | `contains` | The helper returns true if `collection` has the given `value`. |
 | [comparison](/docs/helpers/comparison/) | `default` | Returns the first value that is not null or undefined, otherwise returns an empty string. |
-| [comparison](/docs/helpers/comparison/) | `eq` | Block helper that renders a block if `a` is **strictly equal to** `b` (using `===`). |
-| [comparison](/docs/helpers/comparison/) | `gt` | Block helper that renders a block if `a` is **greater than** `b`. |
-| [comparison](/docs/helpers/comparison/) | `gte` | Block helper that renders a block if `a` is **greater than or equal to** `b`. |
-| [comparison](/docs/helpers/comparison/) | `has` | Block helper that renders a block if `value` has `pattern`. |
+| [comparison](/docs/helpers/comparison/) | `eq` | The helper returns true if `a` is **strictly equal to** `b` (`===`). |
+| [comparison](/docs/helpers/comparison/) | `gt` | The helper returns true if `a` is **greater than** `b`. |
+| [comparison](/docs/helpers/comparison/) | `gte` | The helper returns true if `a` is **greater than or equal to** `b`. |
+| [comparison](/docs/helpers/comparison/) | `has` | The helper returns true if `value` has `pattern`. |
 | [comparison](/docs/helpers/comparison/) | `isFalsey` | Returns true if the given `value` is falsey. |
 | [comparison](/docs/helpers/comparison/) | `isTruthy` | Returns true if the given `value` is truthy (not falsey). |
 | [comparison](/docs/helpers/comparison/) | `ifEven` | Returns true if the given value is an even number. |
 | [comparison](/docs/helpers/comparison/) | `ifNth` | Returns true if `b` is divisible by `a` (remainder is zero when `b` is divided by `a`). |
-| [comparison](/docs/helpers/comparison/) | `ifOdd` | Block helper that renders a block if `value` is **an odd number**. |
-| [comparison](/docs/helpers/comparison/) | `is` | Block helper that renders a block if `a` is **equal to** `b` using loose equality (`==`). |
-| [comparison](/docs/helpers/comparison/) | `isnt` | Block helper that renders a block if `a` is **not equal to** `b` using loose inequality (`!=`). |
-| [comparison](/docs/helpers/comparison/) | `lt` | Block helper that renders a block if `a` is **less than** `b`. |
-| [comparison](/docs/helpers/comparison/) | `lte` | Block helper that renders a block if `a` is **less than or equal to** `b`. |
-| [comparison](/docs/helpers/comparison/) | `neither` | Block helper that renders a block if **neither of** the given values are truthy. |
+| [comparison](/docs/helpers/comparison/) | `ifOdd` | The helper returns true if `value` is **an odd number**. |
+| [comparison](/docs/helpers/comparison/) | `is` | The helper returns true if `a` is **equal to** `b` with loose equality (`==`). |
+| [comparison](/docs/helpers/comparison/) | `isnt` | The helper returns true if `a` is **not equal to** `b` with loose inequality (`!=`). |
+| [comparison](/docs/helpers/comparison/) | `lt` | The helper returns true if `a` is **less than** `b`. |
+| [comparison](/docs/helpers/comparison/) | `lte` | The helper returns true if `a` is **less than or equal to** `b`. |
+| [comparison](/docs/helpers/comparison/) | `neither` | The helper returns true if **neither of** the given values are truthy. |
 | [comparison](/docs/helpers/comparison/) | `not` | Returns true if `val` is falsey. |
-| [comparison](/docs/helpers/comparison/) | `or` | Block helper that renders a block if **any of** the given values is truthy. |
-| [comparison](/docs/helpers/comparison/) | `unlessEq` | Block helper that returns true **unless `a` is strictly equal to `b`** (using `!==`). |
-| [comparison](/docs/helpers/comparison/) | `unlessGt` | Block helper that returns true **unless `a` is greater than `b`** (equivalent to `a <= b`). |
-| [comparison](/docs/helpers/comparison/) | `unlessLt` | Block helper that returns true **unless `a` is less than `b`** (equivalent to `a >= b`). |
-| [comparison](/docs/helpers/comparison/) | `unlessGteq` | Block helper that returns true **unless `a` is greater than or equal to `b`** (equivalent to `a < b`). |
-| [comparison](/docs/helpers/comparison/) | `unlessLteq` | Block helper that returns true **unless `a` is less than or equal to `b`** (equivalent to `a > b`). |
+| [comparison](/docs/helpers/comparison/) | `or` | The helper returns true if **any of** the given values is truthy. |
+| [comparison](/docs/helpers/comparison/) | `unlessEq` | The helper returns true **unless `a` is strictly equal to `b`** (`!==`). |
+| [comparison](/docs/helpers/comparison/) | `unlessGt` | The helper returns true **unless `a` is greater than `b`** (equivalent to `a <= b`). |
+| [comparison](/docs/helpers/comparison/) | `unlessLt` | The helper returns true **unless `a` is less than `b`** (equivalent to `a >= b`). |
+| [comparison](/docs/helpers/comparison/) | `unlessGteq` | The helper returns true **unless `a` is greater than or equal to `b`** (equivalent to `a < b`). |
+| [comparison](/docs/helpers/comparison/) | `unlessLteq` | The helper returns true **unless `a` is less than or equal to `b`** (equivalent to `a > b`). |
 | [date](/docs/helpers/date/) | `year` | Get the current year as a string. |
 | [date](/docs/helpers/date/) | `date` | Format a date with support for human-readable date strings, Date objects, timestamps, or defaults to current date. |
 | [date](/docs/helpers/date/) | `moment` | Legacy alias for `{{date}}`. |

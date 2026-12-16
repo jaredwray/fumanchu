@@ -15,7 +15,7 @@ order: 8
 
 ## {{and}}
 
-Helper that renders the block if **all** of the given values are truthy. If an inverse block is specified it will be rendered when falsy. Works as a block helper, inline helper or subexpression.
+The helper returns true if **all** of the given values are truthy.
 
 **Params**
 
@@ -36,7 +36,7 @@ Helper that renders the block if **all** of the given values are truthy. If an i
 
 ## {{compare}}
 
-Render a block when a comparison of the first and third arguments returns true. The second argument is the operator to use.
+The helper returns true if the comparison of the first and third arguments is true. The second argument is the operator.
 
 **Supported Operators**
 
@@ -69,7 +69,7 @@ Render a block when a comparison of the first and third arguments returns true. 
 
 ## {{contains}}
 
-Block helper that renders the block if `collection` has the given `value`, otherwise the inverse block is rendered (if specified). If a `startIndex` is specified, the search begins at that index.
+The helper returns true if `collection` has the given `value`. If a `startIndex` is specified, the search begins at that index.
 
 **Params**
 
@@ -120,8 +120,7 @@ Returns the first value that is not null or undefined, otherwise returns an empt
 
 ## {{eq}}
 
-Block helper that renders a block if `a` is **strictly equal to** `b` (using `===`).
-If an inverse block is specified it will be rendered when falsy.
+The helper returns true if `a` is **strictly equal to** `b` (`===`).
 
 **Params**
 
@@ -141,7 +140,7 @@ If an inverse block is specified it will be rendered when falsy.
 
 ## {{gt}}
 
-Block helper that renders a block if `a` is **greater than** `b`.
+The helper returns true if `a` is **greater than** `b`.
 
 **Params**
 
@@ -161,7 +160,7 @@ Block helper that renders a block if `a` is **greater than** `b`.
 
 ## {{gte}}
 
-Block helper that renders a block if `a` is **greater than or equal to** `b`.
+The helper returns true if `a` is **greater than or equal to** `b`.
 
 **Params**
 
@@ -181,8 +180,7 @@ Block helper that renders a block if `a` is **greater than or equal to** `b`.
 
 ## {{has}}
 
-Block helper that renders a block if `value` has `pattern`.
-If an inverse block is specified it will be rendered when falsy.
+The helper returns true if `value` has `pattern`.
 
 **Params**
 
@@ -294,7 +292,7 @@ Returns true if `b` is divisible by `a` (remainder is zero when `b` is divided b
 
 ## {{ifOdd}}
 
-Block helper that renders a block if `value` is **an odd number**.
+The helper returns true if `value` is **an odd number**.
 
 **Params**
 
@@ -313,7 +311,7 @@ Block helper that renders a block if `value` is **an odd number**.
 
 ## {{is}}
 
-Block helper that renders a block if `a` is **equal to** `b` using loose equality (`==`).
+The helper returns true if `a` is **equal to** `b` with loose equality (`==`).
 Similar to [eq](#eq) but does not use strict equality.
 
 **Params**
@@ -332,7 +330,7 @@ Similar to [eq](#eq) but does not use strict equality.
 
 ## {{isnt}}
 
-Block helper that renders a block if `a` is **not equal to** `b` using loose inequality (`!=`).
+The helper returns true if `a` is **not equal to** `b` with loose inequality (`!=`).
 Similar to [unlessEq](#unlesseq) but does not use strict equality.
 
 **Params**
@@ -351,7 +349,7 @@ Similar to [unlessEq](#unlesseq) but does not use strict equality.
 
 ## {{lt}}
 
-Block helper that renders a block if `a` is **less than** `b`.
+The helper returns true if `a` is **less than** `b`.
 
 **Params**
 
@@ -371,7 +369,7 @@ Block helper that renders a block if `a` is **less than** `b`.
 
 ## {{lte}}
 
-Block helper that renders a block if `a` is **less than or equal to** `b`.
+The helper returns true if `a` is **less than or equal to** `b`.
 
 **Params**
 
@@ -391,7 +389,7 @@ Block helper that renders a block if `a` is **less than or equal to** `b`.
 
 ## {{neither}}
 
-Block helper that renders a block if **neither of** the given values are truthy.
+The helper returns true if **neither of** the given values are truthy.
 
 **Params**
 
@@ -411,7 +409,7 @@ Block helper that renders a block if **neither of** the given values are truthy.
 
 ## {{not}}
 
-Returns true if `val` is falsey. Works as a block or inline helper.
+Returns true if `val` is falsey.
 
 **Params**
 
@@ -428,7 +426,7 @@ Returns true if `val` is falsey. Works as a block or inline helper.
 
 ## {{or}}
 
-Block helper that renders a block if **any of** the given values is truthy.
+The helper returns true if **any of** the given values is truthy.
 
 **Params**
 
@@ -447,7 +445,7 @@ Block helper that renders a block if **any of** the given values is truthy.
 
 ## {{unlessEq}}
 
-Block helper that returns true **unless `a` is strictly equal to `b`** (using `!==`).
+The helper returns true **unless `a` is strictly equal to `b`** (`!==`).
 
 **Params**
 
@@ -465,7 +463,7 @@ Block helper that returns true **unless `a` is strictly equal to `b`** (using `!
 
 ## {{unlessGt}}
 
-Block helper that returns true **unless `a` is greater than `b`** (equivalent to `a <= b`).
+The helper returns true **unless `a` is greater than `b`** (equivalent to `a <= b`).
 
 **Params**
 
@@ -483,7 +481,7 @@ Block helper that returns true **unless `a` is greater than `b`** (equivalent to
 
 ## {{unlessLt}}
 
-Block helper that returns true **unless `a` is less than `b`** (equivalent to `a >= b`).
+The helper returns true **unless `a` is less than `b`** (equivalent to `a >= b`).
 
 **Params**
 
@@ -501,7 +499,7 @@ Block helper that returns true **unless `a` is less than `b`** (equivalent to `a
 
 ## {{unlessGteq}}
 
-Block helper that returns true **unless `a` is greater than or equal to `b`** (equivalent to `a < b`).
+The helper returns true **unless `a` is greater than or equal to `b`** (equivalent to `a < b`).
 
 **Params**
 
@@ -519,7 +517,7 @@ Block helper that returns true **unless `a` is greater than or equal to `b`** (e
 
 ## {{unlessLteq}}
 
-Block helper that returns true **unless `a` is less than or equal to `b`** (equivalent to `a > b`).
+The helper returns true **unless `a` is less than or equal to `b`** (equivalent to `a > b`).
 
 **Params**
 
