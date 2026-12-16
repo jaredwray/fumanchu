@@ -128,6 +128,27 @@ describe("browser legacyBlockHelpers", () => {
 		expect(instance.compile(template)({ a: 4 })).toBe("NO");
 	});
 
+	it("fumanchu() and helpers() pass the legacyFalsey option to the browser registry", async () => {
+		const template = "{{isTruthy items}}";
+		const hbs = fumanchu({ legacyFalsey: true });
+		expect(hbs.compile(template)({ items: [] })).toBe("false");
+
+		const { default: Handlebars } = await import("handlebars");
+		const instance = Handlebars.create();
+		helpers({ handlebars: instance, legacyFalsey: true });
+		expect(instance.compile(template)({ items: {} })).toBe("false");
+	});
+
+	it("a shared cache keeps the result of each legacyFalsey mode", () => {
+		const template = "{{isTruthy items}}";
+		const cache = new CacheableMemory({ useClone: false });
+		const legacy = fumanchu({ caching: cache, legacyFalsey: true });
+		const modern = fumanchu({ caching: cache });
+
+		expect(legacy.compile(template)({ items: [] })).toBe("false");
+		expect(modern.compile(template)({ items: [] })).toBe("true");
+	});
+
 	it("a shared cache keeps the result of each legacyBlockHelpers mode", () => {
 		const template = "{{#eq a 5}}YES{{else}}NO{{/eq}}";
 		const cache = new CacheableMemory({ useClone: false });

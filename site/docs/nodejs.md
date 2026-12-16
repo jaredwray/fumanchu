@@ -114,6 +114,19 @@ You can also pass the option to `helpers()`: `helpers({ handlebars, legacyBlockH
 
 The option applies to the helpers in the [comparison](/docs/helpers/comparison/) category, but not to `default`. It also applies to [isEmpty](/docs/helpers/collection/) and [startsWith](/docs/helpers/string/).
 
+## Legacy falsey rules
+
+By default, `isTruthy` and `isFalsey` treat `[]` and `{}` as truthy, and they have more falsey words than `handlebars-helpers` 0.10.0. To keep the rules of `handlebars-helpers` 0.10.0, set `legacyFalsey: true`. The default is `false`. See [isFalsey](/docs/helpers/comparison/#isfalsey) for the two sets of rules.
+
+```javascript
+import { fumanchu } from '@jaredwray/fumanchu';
+
+const handlebars = fumanchu({ legacyFalsey: true });
+handlebars.compile('{{isTruthy items}}')({ items: [] }); // 'false'
+```
+
+You can pass the option to `helpers()`, `load()`, and `swap()` in the same way as `legacyBlockHelpers`.
+
 ## Available helpers
 
 The Node build registers every helper below. See the category pages for parameters and examples.

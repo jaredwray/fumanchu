@@ -78,6 +78,8 @@ import { fumanchu } from '@jaredwray/fumanchu/browser';
 const handlebars = fumanchu({ legacyBlockHelpers: true });
 ```
 
+The `legacyFalsey` option also works the same way as on Node. Set it to use the `isTruthy` and `isFalsey` rules of `handlebars-helpers` 0.10.0.
+
 ## Not available in the browser
 
 These helpers need Node APIs (`fs`, `path`, the terminal, and related modules) and are not registered in the browser build:

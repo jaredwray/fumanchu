@@ -1,4 +1,5 @@
 // biome-ignore-all lint/suspicious/noExplicitAny: this is for handlebars
+import { legacyIsFalsey, legacyIsTruthy } from "./helpers/comparison.js";
 import { toBlockHelper } from "./utils.js";
 
 export enum HelperRegistryCompatibility {
@@ -27,6 +28,13 @@ export type HelperLoadOptions = {
 	 * @default false
 	 */
 	legacyBlockHelpers?: boolean;
+	/**
+	 * Make `isTruthy` and `isFalsey` use the rules of handlebars-helpers 0.10.0.
+	 * An empty array or an empty object is falsey.
+	 * Only "none", "nil", "nope", "no", "nada", "0", and "false" are falsey words.
+	 * @default false
+	 */
+	legacyFalsey?: boolean;
 };
 
 /**
@@ -36,15 +44,29 @@ export type HelperLoadOptions = {
 const legacyBlockHelperNames = new Set(["isEmpty", "startsWith"]);
 
 /**
+ * With `legacyFalsey`, these comparison helpers use the rules of handlebars-helpers 0.10.0.
+ */
+const legacyFalseyHelpers = new Map<string, Helper["fn"]>([
+	["isFalsey", legacyIsFalsey],
+	["isTruthy", legacyIsTruthy],
+]);
+
+/**
  * The function returns the function to register for a helper.
+ * With `legacyFalsey`, it uses the legacy function of `isTruthy` and `isFalsey`.
  * With `legacyBlockHelpers`, it wraps each helper that returns a condition.
  */
 const helperFunction = (
 	helper: Helper,
 	options?: HelperLoadOptions,
 ): Helper["fn"] => {
+	const legacyFn =
+		options?.legacyFalsey && helper.category === "comparison"
+			? legacyFalseyHelpers.get(helper.name)
+			: undefined;
+	const fn = legacyFn ?? helper.fn;
 	if (!options?.legacyBlockHelpers) {
-		return helper.fn;
+		return fn;
 	}
 
 	// The default helper returns a value, not a condition, so it is not a block helper.
@@ -52,7 +74,7 @@ const helperFunction = (
 		helper.category === "comparison"
 			? helper.name !== "default"
 			: legacyBlockHelperNames.has(helper.name);
-	return isCondition ? toBlockHelper(helper.fn) : helper.fn;
+	return isCondition ? toBlockHelper(fn) : fn;
 };
 
 /**

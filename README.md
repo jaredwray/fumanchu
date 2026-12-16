@@ -47,6 +47,7 @@ Easily use it as a drop in replacement when using handlebars directly. More than
   * [utils](https://fumanchu.org/docs/helpers/utils/)
 * [Caching](#caching)
 * [Legacy Block Helpers](#legacy-block-helpers)
+* [Legacy Falsey Rules](#legacy-falsey-rules)
 * [How to Contribute](#how-to-contribute)
 * [License and Copyright](#license-and-copyright)
 
@@ -240,6 +241,33 @@ The option applies to these helpers:
 In a block, a helper renders the block when its result is true, and the `{{else}}` block when its result is false. Inline and in a subexpression, the helper returns the boolean as before.
 
 The option does not change the helpers that are block helpers without it, for example `inArray` and `equalsLength`.
+
+# Legacy Falsey Rules
+
+The `isTruthy` and `isFalsey` helpers use different rules than `handlebars-helpers` 0.10.0:
+
+| Value | `handlebars-helpers` 0.10.0 | Fumanchu default |
+| --- | --- | --- |
+| `[]` and `{}` | falsey | truthy |
+| Falsey words | `none`, `nil`, `nope`, `no`, `nada`, `0`, `false` | The same words and `nay`, `nah`, `negative`, `nul`, `null`, `nix`, `nyet`, `uh-uh`, `veto`, `zero` |
+
+The comparison of a word ignores letter case. To keep the rules of `handlebars-helpers` 0.10.0, set the `legacyFalsey` option. The default is `false`.
+
+```javascript
+import { fumanchu } from '@jaredwray/fumanchu';
+const handlebars = fumanchu({ legacyFalsey: true });
+
+handlebars.compile('{{isTruthy items}}')({ items: [] }); // 'false'
+handlebars.compile('{{isTruthy result}}')({ result: 'Negative' }); // 'true'
+```
+
+The option also works with `helpers()`, `load()`, and `swap()`, in the same way as `legacyBlockHelpers`. You can set the two options together:
+
+```javascript
+const handlebars = fumanchu({ legacyBlockHelpers: true, legacyFalsey: true });
+
+handlebars.compile('{{#isTruthy items}}list{{else}}empty{{/isTruthy}}')({ items: [] }); // 'empty'
+```
 
 ## How to Contribute
 Clone the repository locally refer to the [CONTRIBUTING](CONTRIBUTING.md) guide. If you have any questions please feel free to ask by creating an issue and label it `question`.

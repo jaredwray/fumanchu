@@ -33,6 +33,12 @@ export type HelpersOptions = {
 	 * @default false
 	 */
 	legacyBlockHelpers?: boolean;
+	/**
+	 * Make `isTruthy` and `isFalsey` use the rules of handlebars-helpers 0.10.0.
+	 * An empty array or an empty object is falsey, and fewer words are falsey.
+	 * @default false
+	 */
+	legacyFalsey?: boolean;
 };
 
 /**
@@ -43,6 +49,7 @@ export function helpers(options: HelpersOptions) {
 	const registry = new HelperRegistry();
 	registry.load(options.handlebars ?? options.hbs, undefined, {
 		legacyBlockHelpers: options.legacyBlockHelpers,
+		legacyFalsey: options.legacyFalsey,
 	});
 }
 
@@ -78,6 +85,12 @@ export type FumanchuOptions = {
 	 * @default false
 	 */
 	legacyBlockHelpers?: boolean;
+	/**
+	 * Make `isTruthy` and `isFalsey` use the rules of handlebars-helpers 0.10.0.
+	 * An empty array or an empty object is falsey, and fewer words are falsey.
+	 * @default false
+	 */
+	legacyFalsey?: boolean;
 };
 
 /**
@@ -96,7 +109,11 @@ export function fumanchu(options?: FumanchuOptions) {
 	}
 	// The helpers and the cache key use the same value, so that they always agree.
 	const legacyBlockHelpers = Boolean(options?.legacyBlockHelpers);
-	registry.load(handlebars, options?.filter, { legacyBlockHelpers });
+	const legacyFalsey = Boolean(options?.legacyFalsey);
+	registry.load(handlebars, options?.filter, {
+		legacyBlockHelpers,
+		legacyFalsey,
+	});
 
 	if (options?.caching) {
 		let cache: CacheableMemory;
@@ -116,11 +133,12 @@ export function fumanchu(options?: FumanchuOptions) {
 			input: string,
 			compileOptions?: HbsCompileOptions,
 		) => {
-			// Instances can share a cache. Put the helper mode in the key,
+			// Instances can share a cache. Put the helper modes in the key,
 			// so that the modes do not share compiled templates.
 			// JSON encoding keeps the fields apart, so that two keys cannot be equal.
 			const key = JSON.stringify([
 				legacyBlockHelpers,
+				legacyFalsey,
 				input,
 				compileOptions ?? null,
 			]);

@@ -211,7 +211,14 @@ If an inverse block is specified it will be rendered when falsy.
 
 ## {{isFalsey}}
 
-Returns true if the given `value` is falsey. Recognizes common falsey keywords like "false", "no", "none", "null", "0", "nope", etc.
+Returns true if the given `value` is falsey. These values are falsey:
+
+* A value that JavaScript treats as false, for example `0`, `""`, `null`, or `undefined`.
+* One of these words, in any letter case: `0`, `false`, `nada`, `nil`, `nay`, `nah`, `negative`, `no`, `none`, `nope`, `nul`, `null`, `nix`, `nyet`, `uh-uh`, `veto`, `zero`.
+
+An empty array and an empty object are not falsey.
+
+With the `legacyFalsey` option, the helper uses the rules of `handlebars-helpers` 0.10.0. An empty array and an empty object are falsey. Only `none`, `nil`, `nope`, `no`, `nada`, `0`, and `false` are falsey words. See [Legacy falsey rules](/docs/nodejs/#legacy-falsey-rules).
 
 **Params**
 
@@ -233,7 +240,7 @@ Returns true if the given `value` is falsey. Recognizes common falsey keywords l
 
 ## {{isTruthy}}
 
-Returns true if the given `value` is truthy (not falsey).
+Returns true if the given `value` is truthy (not falsey). The rules are the opposite of the [isFalsey](#isfalsey) rules, also with the `legacyFalsey` option.
 
 **Params**
 
