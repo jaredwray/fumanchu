@@ -104,6 +104,16 @@ export const options = (thisArg: any, locals?: any, opts?: any): any => {
 };
 
 /**
+ * The function returns true for a number and for a string that holds a number.
+ * It returns false for `NaN` and for an empty or blank string.
+ */
+export const isNumeric = (value: unknown): value is number | string =>
+	(typeof value === "number" && !Number.isNaN(value)) ||
+	(typeof value === "string" &&
+		value.trim() !== "" &&
+		!Number.isNaN(Number(value)));
+
+/**
  * The function returns true when the value is the Handlebars options object.
  */
 export const isHandlebarsOptions = (value: unknown): boolean =>

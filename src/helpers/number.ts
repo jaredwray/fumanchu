@@ -1,7 +1,5 @@
 import type { Helper } from "../helper-registry.js";
-
-const isNumeric = (value: unknown): value is number =>
-	typeof value === "number" && !Number.isNaN(value);
+import { isNumeric } from "../utils.js";
 
 const bytes = (value: unknown, precision?: unknown): string => {
 	if (value == null) return "0 B";
