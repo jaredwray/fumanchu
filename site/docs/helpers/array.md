@@ -87,7 +87,7 @@ Block helper that filters the given array and renders the block for values that 
 
 * `array` **{Array}**
 * `value` **{any}**
-* `options` **{Object}**
+* `options` **{Object}**: Set the `property` (or `prop`) hash argument to compare `value` with that property of each item. The property can be a path, for example `owner.name`.
 * `returns` **{String}**
 
 **Example**
@@ -96,7 +96,13 @@ Block helper that filters the given array and renders the block for values that 
 <!-- array: ['a', 'b', 'c'] -->
 {{#filter array "foo"}}AAA{{else}}BBB{{/filter}}
 <!-- results in: 'BBB' -->
+
+<!-- rows: [{ name: 'A' }, { name: 'B' }] -->
+{{#filter rows "A" property="name"}}AAA{{else}}BBB{{/filter}}
+<!-- results in: 'AAA' -->
 ```
+
+The helper renders the block one time, with the context of the template. With the [legacy option](/docs/nodejs/#legacy-option), the helper renders the block for each item that matches, with the item as the context.
 
 ## {{first}}
 
@@ -383,6 +389,7 @@ Sort the given `array`. If an array of objects is passed, you may optionally pas
 
 * `array` **{Array}**: the array to sort.
 * `key` **{String|Function}**: The object key to sort by, or sorting function.
+* `options` **{Object}**: Set the `reverse` hash argument to `true` to get the result in reverse order.
 
 **Example**
 
@@ -390,6 +397,9 @@ Sort the given `array`. If an array of objects is passed, you may optionally pas
 <!-- array: ['b', 'a', 'c'] -->
 {{sort array}}
 <!-- results in: '["a", "b", "c"]' -->
+
+{{sort array reverse=true}}
+<!-- results in: '["c", "b", "a"]' -->
 ```
 
 ## {{sortBy}}

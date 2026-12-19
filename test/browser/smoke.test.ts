@@ -149,6 +149,9 @@ describe("browser legacy options", () => {
 		expect(legacy.compile(template)({ items: [] })).toBe("EMPTY");
 		expect(blockOnly.compile(template)({ items: [] })).toBe("LIST");
 		expect(modern.compile(template)({ items: [] })).toBe("true");
+		// An object sets only its parts. Without the block usage, the block shows the boolean.
+		const falseyOnly = fumanchu({ caching: cache, legacy: { falsey: true } });
+		expect(falseyOnly.compile(template)({ items: [] })).toBe("false");
 	});
 });
 

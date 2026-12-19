@@ -1,11 +1,5 @@
 import type { Helper } from "../helper-registry.js";
-import { isHandlebarsOptions } from "../utils.js";
-
-const isNumeric = (value: unknown): value is number | string =>
-	(typeof value === "number" && !Number.isNaN(value)) ||
-	(typeof value === "string" &&
-		value.trim() !== "" &&
-		!Number.isNaN(Number(value)));
+import { isHandlebarsOptions, isNumeric } from "../utils.js";
 
 const toNumber = (value: unknown, message = "expected a number"): number => {
 	if (isNumeric(value)) {

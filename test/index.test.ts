@@ -3,6 +3,7 @@ import { describe, expect, test } from "vitest";
 import {
 	CacheableMemory,
 	createHandlebars,
+	type FumanchuOptions,
 	fumanchu,
 	HelperRegistry,
 	handlebars,
@@ -415,11 +416,66 @@ describe("fumanchu legacy", () => {
 		expect(blockOnly.compile(blockTemplate)({ items: [] })).toBe("LIST");
 		expect(legacy.compile(blockTemplate)({ items: [] })).toBe("EMPTY");
 		expect(modern.compile(blockTemplate)({ items: [] })).toBe("true");
+		// An object sets only its parts. Without the block usage, the block shows the boolean.
+		const falseyOnly = fumanchu({ caching: cache, legacy: { falsey: true } });
+		expect(falseyOnly.compile(blockTemplate)({ items: [] })).toBe("false");
 	});
 
 	test("helpers() applies the option to a Handlebars instance", () => {
 		const hbs = Handlebars.create();
 		helpers({ handlebars: hbs, legacy: true });
 		expect(hbs.compile(blockTemplate)({ items: [] })).toBe("EMPTY");
+	});
+
+	// One segment for each part of the legacy behavior: blockHelpers, falsey, filter, bytes, bytes.
+	const partsTemplate = [
+		"{{#eq a 5}}YES{{else}}NO{{/eq}}",
+		"{{isTruthy empty}}",
+		'{{#filter rows "A" property="name"}}{{v}};{{else}}none{{/filter}}',
+		'{{bytes "1234567"}}',
+		'{{fileSize "1234567"}}',
+	].join("|");
+	const partsData = {
+		a: 5,
+		empty: [],
+		v: 0,
+		rows: [
+			{ name: "A", v: 10 },
+			{ name: "B", v: 20 },
+			{ name: "A", v: 30 },
+		],
+	};
+
+	test.each<[legacy: FumanchuOptions["legacy"], expected: string]>([
+		[undefined, "true|true|0;|7 B|7 B"],
+		[false, "true|true|0;|7 B|7 B"],
+		[{}, "true|true|0;|7 B|7 B"],
+		[true, "YES|false|10;30;|1.23 MB|1.23 MB"],
+		[{ blockHelpers: true }, "YES|true|0;|7 B|7 B"],
+		[{ falsey: true }, "true|false|0;|7 B|7 B"],
+		[{ filter: true }, "true|true|10;30;|7 B|7 B"],
+		[{ bytes: true }, "true|true|0;|1.23 MB|1.23 MB"],
+		[
+			{ blockHelpers: false, falsey: true, filter: false, bytes: true },
+			"true|false|0;|1.23 MB|1.23 MB",
+		],
+	])("legacy %j sets only its parts", (legacy, expected) => {
+		expect(fumanchu({ legacy }).compile(partsTemplate)(partsData)).toBe(
+			expected,
+		);
+	});
+
+	test("the bytes part changes only a string that holds a number", () => {
+		const template = fumanchu({ legacy: true }).compile(
+			'{{bytes "foo"}}|{{bytes 1234567}}|{{fileSize "foo"}}|{{fileSize 1234567}}',
+		);
+		expect(template({})).toBe("3 B|1.23 MB|3 B|1.23 MB");
+	});
+
+	test("the filter part renders the inverse block when no item matches", () => {
+		const template = fumanchu({ legacy: true }).compile(
+			'{{#filter rows "Z" property="name"}}{{v}};{{else}}none{{/filter}}',
+		);
+		expect(template(partsData)).toBe("none");
 	});
 });

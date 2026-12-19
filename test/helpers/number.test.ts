@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { helpers } from "../../src/helpers/number.js";
+import { fumanchu } from "../../src/index.node.js";
 
 type HelperFn = (...args: unknown[]) => unknown;
 
@@ -29,6 +30,7 @@ describe("bytes", () => {
 	it("uses string length", () => {
 		expect(fn("foo")).toBe("3 B");
 		expect(fn("foobar")).toBe("6 B");
+		expect(fn("1234567")).toBe("7 B");
 		expect(fn("")).toBe("0 B");
 	});
 	it("uses object length", () => {
@@ -127,5 +129,26 @@ describe("toAbbr", () => {
 	});
 	it("defaults when invalid", () => {
 		expect(fn(undefined)).toBe("0");
+	});
+});
+
+describe("numeric strings", () => {
+	it.each([
+		['{{toFixed "1.1234" 2}}', "1.12"],
+		["{{toFixed amount 2}}", "19.90"],
+		['{{toPrecision "1.1234" 2}}', "1.1"],
+		['{{toExponential "1234.567" 2}}', "1.23e+3"],
+		['{{toAbbr "1234567"}}', "1.23m"],
+	])("%s uses the number in the string", (source, expected) => {
+		expect(fumanchu().compile(source)({ amount: "19.9" })).toBe(expected);
+	});
+
+	it.each([
+		['{{toFixed "abc" 2}}', "0.00"],
+		['{{toPrecision "abc" 2}}', "0.0"],
+		['{{toExponential "abc" 2}}', "0.00e+0"],
+		['{{toAbbr "abc"}}', "0"],
+	])("%s uses 0 for a string that is not a number", (source, expected) => {
+		expect(fumanchu().compile(source)({})).toBe(expected);
 	});
 });

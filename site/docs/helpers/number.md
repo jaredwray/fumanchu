@@ -25,6 +25,8 @@ Format a number to it's equivalent in bytes. If a string is passed, it's length 
 * `number` **{Number|String}**
 * `returns` **{String}**
 
+With the [legacy option](/docs/nodejs/#legacy-option), the helper formats a string that holds a number as that number. For example, `"1234567"` gives `1.23 MB`, not `7 B`.
+
 ## {{addCommas}}
 
 Add commas to numbers
@@ -50,7 +52,7 @@ general numbers, not size in bytes.
 
 **Params**
 
-* `number` **{Number}**
+* `number` **{Number|String}**: A number, or a string that holds a number.
 * `precision` **{Number}**
 * `returns` **{String}**
 
@@ -60,7 +62,7 @@ Returns a string representing the given number in exponential notation.
 
 **Params**
 
-* `number` **{Number}**
+* `number` **{Number|String}**: A number, or a string that holds a number.
 * `fractionDigits` **{Number}**: Optional. An integer specifying the number of digits to use after the decimal point. Defaults to as many digits as necessary to specify the number.
 * `returns` **{Number}**
 
@@ -76,7 +78,7 @@ Formats the given number using fixed-point notation.
 
 **Params**
 
-* `number` **{Number}**
+* `number` **{Number|String}**: A number, or a string that holds a number.
 * `digits` **{Number}**: (Optional) The number of digits to appear after the decimal point; this may be a value between 0 and 20. If this argument is omitted, it is treated as 0.
 * `returns` **{String}**: A string representing the given number using fixed-point notation.
 
@@ -107,7 +109,7 @@ Returns a string representing the `Number` object to the specified precision.
 
 **Params**
 
-* `number` **{Number}**
+* `number` **{Number|String}**: A number, or a string that holds a number.
 * `precision` **{Number}**: (Optional) An integer specifying the number of significant digits. If precison is not between 1 and 100 (inclusive), it will be coerced to `0`.
 * `returns` **{String}**: A string representing a Number object in fixed-point or exponential notation rounded to precision significant digits.
 

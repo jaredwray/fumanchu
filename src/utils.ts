@@ -104,6 +104,16 @@ export const options = (thisArg: any, locals?: any, opts?: any): any => {
 };
 
 /**
+ * The function returns true for a number and for a string that holds a number.
+ * It returns false for `NaN` and for an empty or blank string.
+ */
+export const isNumeric = (value: unknown): value is number | string =>
+	(typeof value === "number" && !Number.isNaN(value)) ||
+	(typeof value === "string" &&
+		value.trim() !== "" &&
+		!Number.isNaN(Number(value)));
+
+/**
  * The function returns true when the value is the Handlebars options object.
  */
 export const isHandlebarsOptions = (value: unknown): boolean =>
@@ -133,4 +143,19 @@ export const toBlockHelper = (fn: (...arguments_: unknown[]) => unknown) =>
 		}
 
 		return result;
+	};
+
+/**
+ * Wrap a helper, so that it uses a numeric string as a number.
+ * In handlebars-helpers 0.10.0, `bytes` and `fileSize` format a numeric string as a number.
+ * @param fn - The helper function to wrap
+ * @returns The wrapped helper function
+ */
+export const toNumericStringHelper = (
+	fn: (...arguments_: unknown[]) => unknown,
+) =>
+	function (this: unknown, value: unknown, ...rest: unknown[]): unknown {
+		const number =
+			typeof value === "string" && isNumeric(value) ? Number(value) : value;
+		return fn.call(this, number, ...rest);
 	};

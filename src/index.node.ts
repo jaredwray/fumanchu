@@ -3,7 +3,12 @@ import {
 	type CacheableMemoryOptions,
 } from "@cacheable/memory";
 import HandlebarsLib from "handlebars";
-import { type HelperFilter, HelperRegistry } from "./helper-registry.js";
+import {
+	type HelperFilter,
+	HelperRegistry,
+	type LegacyOptions,
+	resolveLegacy,
+} from "./helper-registry.js";
 
 type HbsCompileFn = typeof HandlebarsLib.compile;
 type HbsCompileOptions = Parameters<HbsCompileFn>[1];
@@ -29,14 +34,14 @@ export type HelpersOptions = {
 	hbs?: typeof HandlebarsLib;
 	/**
 	 * Make the helpers work as in handlebars-helpers 0.10.0.
-	 * The comparison helpers, `isEmpty`, and `startsWith` also work as block helpers.
-	 * `isTruthy` and `isFalsey` use the falsey rules of handlebars-helpers 0.10.0.
+	 * `true` sets each part of `LegacyOptions`.
+	 * An object sets only the parts that are `true` in the object.
 	 * @default false
 	 */
-	legacy?: boolean;
+	legacy?: boolean | LegacyOptions;
 	/**
 	 * Make the comparison helpers, `isEmpty`, and `startsWith` also work as block helpers.
-	 * This option does not change the falsey rules.
+	 * This option does not change the other parts of the legacy behavior.
 	 * @deprecated Use the `legacy` option.
 	 * @default false
 	 */
@@ -83,14 +88,14 @@ export type FumanchuOptions = {
 	caching?: boolean | CacheableMemory | CacheableMemoryOptions;
 	/**
 	 * Make the helpers work as in handlebars-helpers 0.10.0.
-	 * The comparison helpers, `isEmpty`, and `startsWith` also work as block helpers.
-	 * `isTruthy` and `isFalsey` use the falsey rules of handlebars-helpers 0.10.0.
+	 * `true` sets each part of `LegacyOptions`.
+	 * An object sets only the parts that are `true` in the object.
 	 * @default false
 	 */
-	legacy?: boolean;
+	legacy?: boolean | LegacyOptions;
 	/**
 	 * Make the comparison helpers, `isEmpty`, and `startsWith` also work as block helpers.
-	 * This option does not change the falsey rules.
+	 * This option does not change the other parts of the legacy behavior.
 	 * @deprecated Use the `legacy` option.
 	 * @default false
 	 */
@@ -112,9 +117,8 @@ export function fumanchu(options?: FumanchuOptions) {
 		handlebars.registerPartial(HandlebarsLib.partials);
 	}
 	// The helpers and the cache key use the same value, so that they always agree.
-	const legacy = Boolean(options?.legacy);
-	const legacyBlockHelpers = legacy || Boolean(options?.legacyBlockHelpers);
-	registry.load(handlebars, options?.filter, { legacy, legacyBlockHelpers });
+	const legacy = resolveLegacy(options);
+	registry.load(handlebars, options?.filter, { legacy });
 
 	if (options?.caching) {
 		let cache: CacheableMemory;
@@ -137,12 +141,7 @@ export function fumanchu(options?: FumanchuOptions) {
 			// Instances can share a cache. Put the helper modes in the key,
 			// so that the modes do not share compiled templates.
 			// JSON encoding keeps the fields apart, so that two keys cannot be equal.
-			const key = JSON.stringify([
-				legacy,
-				legacyBlockHelpers,
-				input,
-				compileOptions ?? null,
-			]);
+			const key = JSON.stringify([legacy, input, compileOptions ?? null]);
 			const cached = cache.get<HbsCompiledTemplate>(key);
 			if (cached) {
 				return cached;
@@ -162,4 +161,5 @@ export {
 	type CacheableMemoryOptions,
 	type HelperFilter,
 	HelperRegistry,
+	type LegacyOptions,
 };
