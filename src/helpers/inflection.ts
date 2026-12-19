@@ -7,7 +7,8 @@ const inflect = (
 	includeCount?: boolean,
 ): string => {
 	const word = count > 1 || count === 0 ? plural : singular;
-	return includeCount ? `${count} ${word}` : word;
+	// From a template without `includeCount`, this argument is the Handlebars options object.
+	return includeCount === true ? `${count} ${word}` : word;
 };
 
 const ordinalize = (value: number | string): string => {
