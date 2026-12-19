@@ -144,3 +144,18 @@ export const toBlockHelper = (fn: (...arguments_: unknown[]) => unknown) =>
 
 		return result;
 	};
+
+/**
+ * Wrap a helper, so that it uses a numeric string as a number.
+ * In handlebars-helpers 0.10.0, `bytes` and `fileSize` format a numeric string as a number.
+ * @param fn - The helper function to wrap
+ * @returns The wrapped helper function
+ */
+export const toNumericStringHelper = (
+	fn: (...arguments_: unknown[]) => unknown,
+) =>
+	function (this: unknown, value: unknown, ...rest: unknown[]): unknown {
+		const number =
+			typeof value === "string" && isNumeric(value) ? Number(value) : value;
+		return fn.call(this, number, ...rest);
+	};

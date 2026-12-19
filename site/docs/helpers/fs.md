@@ -19,6 +19,8 @@ Formats a number of bytes into a human-readable file size string with appropriat
 * `precision` **{Number}**: Optional decimal precision (default: 2)
 * `returns` **{String}**: Formatted file size string
 
+With the [legacy option](/docs/nodejs/#legacy-option), the helper formats a string that holds a number as that number. For example, `"1234567"` gives `1.23 MB`, not `7 B`.
+
 **Supported Units**
 
 B, kB, MB, GB, TB, PB, EB, ZB, YB

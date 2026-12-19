@@ -1,6 +1,7 @@
 // biome-ignore-all lint/suspicious/noExplicitAny: this is for handlebars
+import { legacyFilter } from "./helpers/array.js";
 import { legacyIsFalsey, legacyIsTruthy } from "./helpers/comparison.js";
-import { toBlockHelper } from "./utils.js";
+import { toBlockHelper, toNumericStringHelper } from "./utils.js";
 
 export enum HelperRegistryCompatibility {
 	NODEJS = "nodejs",
@@ -20,22 +21,62 @@ export type HelperFilter = {
 	compatibility?: string[];
 };
 
+/**
+ * The parts of the handlebars-helpers 0.10.0 behavior that the `legacy` option can set.
+ */
+export type LegacyOptions = {
+	/**
+	 * The comparison helpers, `isEmpty`, and `startsWith` also work as block helpers.
+	 * For example, `{{#eq a b}}yes{{else}}no{{/eq}}` renders a block, not `true` or `false`.
+	 */
+	blockHelpers?: boolean;
+	/**
+	 * `isTruthy` and `isFalsey` use the falsey rules of handlebars-helpers 0.10.0.
+	 */
+	falsey?: boolean;
+	/**
+	 * `filter` renders its block for each item that matches, with the item as context.
+	 */
+	filter?: boolean;
+	/**
+	 * `bytes` and `fileSize` format a numeric string as a number, not as the length of the string.
+	 */
+	bytes?: boolean;
+};
+
 export type HelperLoadOptions = {
 	/**
 	 * Make the helpers work as in handlebars-helpers 0.10.0.
-	 * The comparison helpers, `isEmpty`, and `startsWith` also work as block helpers.
-	 * For example, `{{#eq a b}}yes{{else}}no{{/eq}}` renders a block, not `true` or `false`.
-	 * `isTruthy` and `isFalsey` use the falsey rules of handlebars-helpers 0.10.0.
+	 * `true` sets each part of `LegacyOptions`.
+	 * An object sets only the parts that are `true` in the object.
 	 * @default false
 	 */
-	legacy?: boolean;
+	legacy?: boolean | LegacyOptions;
 	/**
 	 * Make the comparison helpers, `isEmpty`, and `startsWith` also work as block helpers.
-	 * This option does not change the falsey rules.
+	 * This option does not change the other parts of the legacy behavior.
 	 * @deprecated Use the `legacy` option.
 	 * @default false
 	 */
 	legacyBlockHelpers?: boolean;
+};
+
+/**
+ * The function returns the state of each part of the legacy behavior.
+ * The deprecated `legacyBlockHelpers` option also sets the block usage.
+ */
+export const resolveLegacy = (
+	options?: HelperLoadOptions,
+): Required<LegacyOptions> => {
+	const legacy = options?.legacy;
+	const part = (name: keyof LegacyOptions): boolean =>
+		Boolean(legacy && typeof legacy === "object" ? legacy[name] : legacy);
+	return {
+		blockHelpers: part("blockHelpers") || Boolean(options?.legacyBlockHelpers),
+		falsey: part("falsey"),
+		filter: part("filter"),
+		bytes: part("bytes"),
+	};
 };
 
 /**
@@ -45,28 +86,38 @@ export type HelperLoadOptions = {
 const legacyBlockHelperNames = new Set(["isEmpty", "startsWith"]);
 
 /**
- * With `legacy`, these comparison helpers use the falsey rules of handlebars-helpers 0.10.0.
+ * Each entry gives a part of the legacy behavior, a helper as `category/name`,
+ * and a function that returns the legacy function of the helper.
  */
-const legacyFalseyHelpers = new Map<string, Helper["fn"]>([
-	["isFalsey", legacyIsFalsey],
-	["isTruthy", legacyIsTruthy],
-]);
+const legacyHelpers: Array<
+	[
+		part: keyof LegacyOptions,
+		helper: string,
+		toLegacy: (fn: Helper["fn"]) => Helper["fn"],
+	]
+> = [
+	["falsey", "comparison/isFalsey", () => legacyIsFalsey],
+	["falsey", "comparison/isTruthy", () => legacyIsTruthy],
+	["filter", "array/filter", () => legacyFilter],
+	["bytes", "number/bytes", toNumericStringHelper],
+	["bytes", "fs/fileSize", toNumericStringHelper],
+];
 
 /**
  * The function returns the function to register for a helper.
- * With `legacy`, it uses the legacy function of `isTruthy` and `isFalsey`.
- * With `legacy` or `legacyBlockHelpers`, it wraps each helper that returns a condition.
+ * It uses the legacy function of a helper when that part of the legacy behavior is set.
+ * With the block usage, it wraps each helper that returns a condition.
  */
 const helperFunction = (
 	helper: Helper,
-	options?: HelperLoadOptions,
+	legacy: Required<LegacyOptions>,
 ): Helper["fn"] => {
-	const legacyFn =
-		options?.legacy && helper.category === "comparison"
-			? legacyFalseyHelpers.get(helper.name)
-			: undefined;
-	const fn = legacyFn ?? helper.fn;
-	if (!options?.legacy && !options?.legacyBlockHelpers) {
+	const key = `${helper.category}/${helper.name}`;
+	const entry = legacyHelpers.find(
+		([part, name]) => legacy[part] && name === key,
+	);
+	const fn = entry ? entry[2](helper.fn) : helper.fn;
+	if (!legacy.blockHelpers) {
 		return fn;
 	}
 
@@ -169,8 +220,9 @@ export class HelperRegistryBase {
 			helpers = this.filter(filters);
 		}
 
+		const legacy = resolveLegacy(options);
 		for (const helper of helpers) {
-			handlebars.registerHelper(helper.name, helperFunction(helper, options));
+			handlebars.registerHelper(helper.name, helperFunction(helper, legacy));
 		}
 	}
 
@@ -179,8 +231,9 @@ export class HelperRegistryBase {
 	 * helpers for fumanchu helpers.
 	 */
 	public swap(handlebars: any, options?: HelperLoadOptions) {
+		const legacy = resolveLegacy(options);
 		for (const helper of this._helpers) {
-			handlebars.registerHelper(helper.name, helperFunction(helper, options));
+			handlebars.registerHelper(helper.name, helperFunction(helper, legacy));
 		}
 	}
 }

@@ -1566,6 +1566,27 @@ describe("filter", () => {
 		expect(template({ array: ["a", "b", "c"] })).toBe("not found");
 		expect(template({ array: ["a", "foo", "c"] })).toBe("found");
 	});
+
+	it.each([
+		['property="name"', "A", "found"],
+		['prop="name"', "A", "found"],
+		['property="name"', "Z", "not found"],
+		['property="owner.name"', "Ann", "found"],
+		['property="owner.name"', "A", "not found"],
+	])(
+		"compares the value with the %s of each item (%s)",
+		(hash, value, expected) => {
+			const template = fumanchu().compile(
+				`{{#filter rows "${value}" ${hash}}}found{{else}}not found{{/filter}}`,
+			);
+			const rows = [
+				{ name: "A", owner: { name: "Ann" } },
+				{ name: "B", owner: { name: "Bob" } },
+			];
+
+			expect(template({ rows })).toBe(expected);
+		},
+	);
 });
 
 describe("map", () => {
@@ -1732,6 +1753,19 @@ describe("sort", () => {
 		);
 
 		expect(template({ array: ["c", "a", "b"] })).toBe("abc");
+	});
+
+	it.each([
+		["{{sort list reverse=true}}", "c,b,a"],
+		["{{sort list reverse=false}}", "a,b,c"],
+		['{{#each (sort rows "name" reverse=true)}}{{name}}{{/each}}', "cba"],
+		['{{#each (sort rows "name" reverse=false)}}{{name}}{{/each}}', "abc"],
+	])("%s gives %s", (source, expected) => {
+		const list = ["b", "a", "c"];
+		const rows = list.map((name) => ({ name }));
+
+		expect(fumanchu().compile(source)({ list, rows })).toBe(expected);
+		expect(list).toEqual(["b", "a", "c"]);
 	});
 });
 

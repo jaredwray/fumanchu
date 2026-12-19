@@ -25,6 +25,8 @@ Format a number to it's equivalent in bytes. If a string is passed, it's length 
 * `number` **{Number|String}**
 * `returns` **{String}**
 
+With the [legacy option](/docs/nodejs/#legacy-option), the helper formats a string that holds a number as that number. For example, `"1234567"` gives `1.23 MB`, not `7 B`.
+
 ## {{addCommas}}
 
 Add commas to numbers

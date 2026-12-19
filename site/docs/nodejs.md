@@ -117,8 +117,17 @@ The option changes these results:
 
 - **Block usage.** The comparison helpers return a boolean. Use them in a subexpression, for example `{{#if (eq a b)}}`. In `handlebars-helpers`, you can also use them directly as a block, for example `{{#eq a b}}...{{/eq}}`. The option keeps this behavior for the helpers in the [comparison](/docs/helpers/comparison/) category, but not for `default`. It also applies to [isEmpty](/docs/helpers/collection/) and [startsWith](/docs/helpers/string/).
 - **Falsey rules.** By default, `isTruthy` and `isFalsey` treat `[]` and `{}` as truthy, and they have more falsey words than `handlebars-helpers` 0.10.0. The option keeps the rules of `handlebars-helpers` 0.10.0. See [isFalsey](/docs/helpers/comparison/#isfalsey) for the two sets of rules.
+- **Filter block.** By default, `filter` renders its block one time when an item matches, with the context of the template. The option renders the block for each item that matches, with the item as the context. See [filter](/docs/helpers/array/#filter).
+- **Numeric strings.** By default, `bytes` and `fileSize` format the length of a string. The option formats a string that holds a number as that number. See [bytes](/docs/helpers/number/#bytes).
 
-The `legacyBlockHelpers` option is deprecated. It changes only the block usage. Use the `legacy` option.
+`legacy: true` sets all four parts. To set only some parts, give an object with the keys `blockHelpers`, `falsey`, `filter`, and `bytes`. A part that is not `true` in the object keeps the default.
+
+```javascript
+// Only the block usage and the falsey rules.
+const handlebars = fumanchu({ legacy: { blockHelpers: true, falsey: true } });
+```
+
+The `legacyBlockHelpers` option is deprecated. It changes only the block usage. Use the `legacy` option, for example `legacy: { blockHelpers: true }`.
 
 ## Available helpers
 

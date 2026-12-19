@@ -229,7 +229,21 @@ registry.load(handlebars, undefined, { legacy: true });
 registry.swap(handlebars, { legacy: true });
 ```
 
-The option changes the block usage and the falsey rules.
+The option has four parts. `legacy: true` sets all of them. To set only some parts, give an object. A part that is not `true` in the object keeps the Fumanchu default.
+
+| Part | What it changes |
+| --- | --- |
+| `blockHelpers` | [Block usage](#block-usage) of the comparison helpers, `isEmpty`, and `startsWith` |
+| `falsey` | [Falsey rules](#falsey-rules) of `isTruthy` and `isFalsey` |
+| `filter` | [Block of the `filter` helper](#filter-block) |
+| `bytes` | [Numeric strings](#numeric-strings-in-bytes-and-filesize) in `bytes` and `fileSize` |
+
+```javascript
+// Only the block usage and the falsey rules.
+const handlebars = fumanchu({ legacy: { blockHelpers: true, falsey: true } });
+```
+
+You can give the object in each place that accepts the `legacy` option.
 
 ## Block Usage
 
@@ -262,9 +276,29 @@ handlebars.compile('{{isTruthy items}}')({ items: [] }); // 'false'
 handlebars.compile('{{isTruthy result}}')({ result: 'Negative' }); // 'true'
 ```
 
+## Filter Block
+
+By default, the `filter` helper renders its block one time when an item matches, with the context of the template. In `handlebars-helpers` 0.10.0, it renders the block for each item that matches, with the item as the context. The `legacy` option keeps this behavior.
+
+```javascript
+const data = { rows: [{ name: 'A', v: 10 }, { name: 'B', v: 20 }, { name: 'A', v: 30 }] };
+const template = '{{#filter rows "A" property="name"}}{{v}};{{/filter}}';
+
+fumanchu({ legacy: true }).compile(template)(data); // '10;30;'
+```
+
+## Numeric Strings in `bytes` and `fileSize`
+
+By default, `bytes` and `fileSize` format the length of a string. In `handlebars-helpers` 0.10.0, they format a string that holds a number as that number. The `legacy` option keeps this behavior.
+
+```javascript
+fumanchu().compile('{{bytes "1234567"}}')({}); // '7 B'
+fumanchu({ legacy: true }).compile('{{bytes "1234567"}}')({}); // '1.23 MB'
+```
+
 ## The `legacyBlockHelpers` Option
 
-The `legacyBlockHelpers` option is deprecated. It changes only the block usage, and it does not change the falsey rules. Use the `legacy` option.
+The `legacyBlockHelpers` option is deprecated. It changes only the block usage. Use the `legacy` option, for example `legacy: { blockHelpers: true }`.
 
 ## How to Contribute
 Clone the repository locally refer to the [CONTRIBUTING](CONTRIBUTING.md) guide. If you have any questions please feel free to ask by creating an issue and label it `question`.

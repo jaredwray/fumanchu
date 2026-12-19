@@ -1,5 +1,5 @@
 import type { Helper } from "../helper-registry.js";
-import { isBlockedPropertyKey, isHandlebarsOptions } from "../utils.js";
+import { get, isBlockedPropertyKey, isHandlebarsOptions } from "../utils.js";
 
 type ForEachOptions<T> = {
 	fn?: (context: T, frame?: { data: Record<string, unknown> }) => string;
@@ -474,30 +474,76 @@ const withSort = function (
 	return result;
 };
 
+/**
+ * The function returns the items that are equal to the value.
+ * With the `property` or `prop` hash argument, it compares that property of each item.
+ */
+const filterItems = (
+	array: unknown[],
+	value: unknown,
+	options: BlockHelperOptions,
+): unknown[] => {
+	const property = options.hash?.property || options.hash?.prop;
+	if (property) {
+		return array.filter((item) => get(item, String(property)) === value);
+	}
+
+	return array.filter((item) => item === value);
+};
+
+/**
+ * The function renders the block of the `filter` helper.
+ * With `eachMatch`, it renders the block for each item that matches, with the item as context.
+ * Without `eachMatch`, it renders the block one time, with the context of the helper.
+ */
+const renderFilter = (
+	context: unknown,
+	array: unknown,
+	value: unknown,
+	options: BlockHelperOptions | undefined,
+	eachMatch: boolean,
+): string => {
+	/* v8 ignore next -- @preserve */
+	if (!Array.isArray(array) || !options) {
+		return options?.inverse ? (options.inverse(context) ?? "") : "";
+	}
+
+	const filtered = filterItems(array, value, options);
+	const { fn } = options;
+
+	if (filtered.length > 0 && fn) {
+		return eachMatch ? filtered.map((item) => fn(item)).join("") : fn(context);
+	}
+
+	/* v8 ignore next -- @preserve */
+	if (filtered.length === 0 && options.inverse) {
+		return options.inverse(context);
+	}
+
+	/* v8 ignore next -- @preserve */
+	return "";
+};
+
 const filter = function (
 	this: unknown,
 	array: unknown,
 	value: unknown,
 	options?: BlockHelperOptions,
 ): string {
-	/* v8 ignore next -- @preserve */
-	if (!Array.isArray(array) || !options) {
-		return options?.inverse ? (options.inverse(this) ?? "") : "";
-	}
+	return renderFilter(this, array, value, options, false);
+};
 
-	const filtered = array.filter((item) => item === value);
-
-	if (filtered.length > 0 && options.fn) {
-		return options.fn(this);
-	}
-
-	/* v8 ignore next -- @preserve */
-	if (filtered.length === 0 && options.inverse) {
-		return options.inverse(this);
-	}
-
-	/* v8 ignore next -- @preserve */
-	return "";
+/**
+ * The `filter` helper of handlebars-helpers 0.10.0.
+ * It renders the block for each item that matches, with the item as context.
+ */
+const legacyFilter = function (
+	this: unknown,
+	array: unknown,
+	value: unknown,
+	options?: BlockHelperOptions,
+): string {
+	return renderFilter(this, array, value, options, true);
 };
 
 const map = <T, R>(array: unknown, fn: (value: T) => R): R[] => {
@@ -549,7 +595,8 @@ const reverse = <T>(value: unknown): T[] | string | undefined => {
 
 const sort = <T>(
 	array: unknown,
-	key?: string | ((a: T, b: T) => number),
+	key?: string | ((a: T, b: T) => number) | BlockHelperOptions,
+	options?: BlockHelperOptions,
 ): T[] => {
 	if (!Array.isArray(array)) {
 		return [];
@@ -591,6 +638,14 @@ const sort = <T>(
 
 			return a < b ? -1 : 1;
 		});
+	}
+
+	// Without a key, the Handlebars options object is the second argument.
+	const sortOptions = isHandlebarsOptions(key)
+		? (key as BlockHelperOptions)
+		: options;
+	if (sortOptions?.hash?.reverse) {
+		sorted.reverse();
 	}
 
 	return sorted;
@@ -841,6 +896,7 @@ export {
 	itemAt,
 	join,
 	last,
+	legacyFilter,
 	length,
 	map,
 	pluck,

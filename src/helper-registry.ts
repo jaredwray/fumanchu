@@ -5,6 +5,8 @@ import {
 	type HelperLoadOptions,
 	HelperRegistryBase,
 	HelperRegistryCompatibility,
+	type LegacyOptions,
+	resolveLegacy,
 } from "./helper-registry-base.js";
 import { helpers as arrayHelpers } from "./helpers/array.js";
 import { helpers as codeHelpers } from "./helpers/code.js";
@@ -36,6 +38,8 @@ export {
 	type HelperLoadOptions,
 	HelperRegistryBase,
 	HelperRegistryCompatibility,
+	type LegacyOptions,
+	resolveLegacy,
 };
 
 export class HelperRegistry extends HelperRegistryBase {
