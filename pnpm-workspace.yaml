@@ -1,9 +1,6 @@
 minimumReleaseAge: 10080
 minimumReleaseAgeStrict: true
 minimumReleaseAgeIgnoreMissingTime: false
-overrides:
-  # miniflare pins ws 8.21.0. Site deploy adds wrangler, and wrangler depends on miniflare.
-  "miniflare>ws": "^8.23.0"
 trustPolicy: no-downgrade
 strictDepBuilds: true
 dangerouslyAllowAllBuilds: false
