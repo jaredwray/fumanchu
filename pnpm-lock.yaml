@@ -172,7 +172,6 @@ settings:
   excludeLinksFromLockfile: false
 
 overrides:
-  happy-dom>ws: ^8.23.0
   miniflare>ws: ^8.23.0
 
 importers:
