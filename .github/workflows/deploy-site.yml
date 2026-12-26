@@ -19,12 +19,6 @@ jobs:
       with:
         persist-credentials: false
 
-    - name: Install Socket Firewall
-      uses: SocketDev/action@9ba0dc64cc8718a5e775c1cbcad779f4788bf6a6 # v1.4.0
-      with:
-        mode: firewall-free
-        firewall-version: "1.16.1"
-
     - name: Install pnpm
       uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
 
@@ -34,6 +28,12 @@ jobs:
       with:
         node-version: 24
         package-manager-cache: false
+
+    - name: Install Socket Firewall
+      uses: SocketDev/action@9ba0dc64cc8718a5e775c1cbcad779f4788bf6a6 # v1.4.0
+      with:
+        mode: firewall-free
+        firewall-version: "1.16.1"
 
     - name: Install Dependencies
       run: sfw pnpm install --frozen-lockfile
