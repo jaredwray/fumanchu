@@ -92,7 +92,7 @@
     "LICENSE"
   ],
   "dependencies": {
-    "@cacheable/memory": "^2.2.0",
+    "@cacheable/memory": "^2.2.2",
     "chrono-node": "2.10.3",
     "dayjs": "^1.11.23",
     "handlebars": "^4.7.10",
