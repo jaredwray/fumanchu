@@ -4,8 +4,11 @@ minimumReleaseAgeIgnoreMissingTime: false
 trustPolicy: no-downgrade
 # style-to-object@2.0.2 pins inline-style-parser@0.2.9; patched parent
 # releases that depend on 0.2.11 are still inside the 7-day cooldown.
+# Site deploy adds wrangler@4. wrangler depends on miniflare, and
+# miniflare pins ws@8.23.1. The patched ws@8.23.4 is past the 7-day cooldown.
 overrides:
   inline-style-parser: 0.2.11
+  miniflare>ws: 8.23.4
 strictDepBuilds: true
 dangerouslyAllowAllBuilds: false
 blockExoticSubdeps: true
